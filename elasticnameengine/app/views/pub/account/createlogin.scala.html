@@ -1,0 +1,74 @@
+@()(implicit session: Session, messages: Messages)
+
+@views.html.pub.page.layout("Zaloguj lub Utwórz konto", showSearchBar = false) {
+
+    <section class="auth-section">
+        <div class="container">
+            <div class="auth-container">
+                <div class="auth-card">
+                    <div class="auth-header">
+                        <div class="badge-v2" style="margin-bottom: 16px;">
+                            <span class="badge-dot"></span>
+                            Dokończ Zamówienie
+                        </div>
+                        <h1 class="auth-title">Zaloguj się lub załóż konto</h1>
+                        <p class="auth-subtitle">Wybierz sposób autoryzacji, aby sfinalizować rejestrację domeny</p>
+                    </div>
+
+                    <!-- Fast registration CTA -->
+                    <div style="background: rgba(0, 242, 254, 0.06); border: 1px solid rgba(0, 242, 254, 0.2); border-radius: var(--radius-md); padding: 20px; text-align: center; margin-bottom: 24px;">
+                        <h3 style="font-size: 1.1rem; color: #fff; margin-bottom: 6px;">@messages("www.public.createlogin.no_account")</h3>
+                        <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 14px;">Rejestracja trwa zaledwie 30 sekund!</p>
+                        <a href="/account/create" class="btn-v2 btn-primary-v2 btn-block">
+                            <span>@messages("www.public.createlogin.button_create")</span>
+                            <span>→</span>
+                        </a>
+                    </div>
+
+                    <div class="auth-divider">
+                        <span>lub zaloguj się do istniejącego konta</span>
+                    </div>
+
+                    <form id="contact-form" name="contact-form" method="post" action="/account/login">
+                        
+                        <div class="auth-form-group">
+                            <label class="auth-label">@messages("www.public.createlogin.login")</label>
+                            <div class="auth-input-wrapper">
+                                <span class="auth-input-icon">✉️</span>
+                                <input type="email" name="login" class="auth-input" placeholder="twoj@@email.pl" required autocomplete="username">
+                            </div>
+                            <div id="login_error" class="validation-msg" style="display: none; margin-top: 8px;">
+                                @messages("www.public.createlogin.hint_username")
+                            </div>
+                        </div>
+
+                        <div class="auth-form-group">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <label class="auth-label" style="margin-bottom: 0;">@messages("www.public.createlogin.password")</label>
+                                <a href="/account/reset-password" class="auth-link" style="font-size: 0.8rem;">Nie pamiętasz hasła?</a>
+                            </div>
+                            <div class="auth-input-wrapper">
+                                <span class="auth-input-icon">🔒</span>
+                                <input type="password" name="password" class="auth-input" placeholder="••••••••" required autocomplete="current-password">
+                            </div>
+                            <div id="password_error" class="validation-msg" style="display: none; margin-top: 8px;">
+                                @messages("www.public.createlogin.hint_password")
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-v2 btn-outline-v2 btn-block btn-lg" id="action-login" style="margin-top: 24px; border-color: var(--primary-cyan); color: var(--primary-cyan);">
+                            <span>@messages("button_login")</span>
+                            <span>→</span>
+                        </button>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script type="text/javascript" src="/assets/js/forms.js"></script>
+    <script type="text/javascript">
+        $('#contact-form').form('#action-login');
+    </script>
+}(session, messages)

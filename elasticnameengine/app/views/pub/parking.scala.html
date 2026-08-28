@@ -1,0 +1,103 @@
+@()(implicit session: Session, messages: Messages)
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Domena utrzymywana w Adcelero.pl – Rejestrator Domen Polskich</title>
+    <meta name="description" content="Ta domena jest bezpiecznie zarejestrowana i utrzymywana na serwerach DNS Anycast w Adcelero.pl – oficjalnym rejestratorze domen NASK.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@300;400;500;600;700&family=Outfit:wght@@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/adcelero2.css">
+</head>
+<body class="adcelero-v2-body">
+    <!-- Ambient Glow Backgrounds -->
+    <div class="glow-bg glow-1"></div>
+    <div class="glow-bg glow-2"></div>
+
+    <!-- Header Navigation -->
+    <header class="header-v2">
+        <div class="container nav-container">
+            <a href="/" class="logo-v2">
+                <span class="logo-icon">⚡</span>
+                <span class="logo-text">adcelero<span class="logo-accent">.pl</span></span>
+            </a>
+            <nav class="nav-links">
+                <a href="/" class="nav-link">Strona Główna</a>
+                <a href="/perelki" class="nav-link">💎 Perełki NASK</a>
+                <a href="/prices" class="nav-link">Cennik Domen</a>
+                <a href="/#kalkulator-transferu" class="nav-link">Transfer Domen (0 zł)</a>
+            </nav>
+            <div class="nav-actions">
+                <a href="/account/login" class="btn-v2 btn-outline-v2">Panel Klienta</a>
+                <a href="/account/create" class="btn-v2 btn-primary-v2">Załóż Konto</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero-v2" style="min-height: 75vh; display: flex; align-items: center;">
+            <div class="container hero-container" style="text-align: center; max-width: 840px;">
+                <div class="badge-v2" style="margin: 0 auto 24px auto;">
+                    <span class="badge-dot"></span>
+                    Oficjalny Rejestrator Domen NASK
+                </div>
+
+                <h1 class="hero-title-v2">
+                    Domena utrzymywana w <span class="gradient-text">Adcelero.pl</span>
+                </h1>
+
+                <p class="hero-subtitle-v2" style="margin: 20px auto 36px auto; font-size: 1.2rem; line-height: 1.6; color: var(--text-muted);">
+                    Ta domena internetowa została zarejestrowana i jest bezpiecznie obsługiwana w systemie <strong>Adcelero.pl</strong>.
+                    Serwis jest w trakcie konfiguracji przez właściciela.
+                </p>
+
+                <div class="glass-card-v2" style="padding: 32px; border-radius: 16px; margin: 0 auto 36px auto; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(0, 242, 254, 0.2); box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+                    <div style="display: flex; justify-content: center; gap: 32px; flex-wrap: wrap; text-align: left;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <span style="font-size: 2rem;">⚡</span>
+                            <div>
+                                <strong style="color: #fff; font-size: 1rem;">DNS Anycast</strong>
+                                <div style="color: var(--text-muted); font-size: 0.85rem;">Globalny czas odpowiedzi &lt; 20ms</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <span style="font-size: 2rem;">🛡️</span>
+                            <div>
+                                <strong style="color: #fff; font-size: 1rem;">Ochrona WHOIS & DNSSEC</strong>
+                                <div style="color: var(--text-muted); font-size: 0.85rem;">100% bezpieczeństwa w NASK</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <span style="font-size: 2rem;">💎</span>
+                            <div>
+                                <strong style="color: #fff; font-size: 1rem;">Uczciwe Ceny</strong>
+                                <div style="color: var(--text-muted); font-size: 0.85rem;">Rejestracja 19,90 zł / Odnowienie 59,00 zł</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;">
+                    <a href="/#wyszukiwarka" class="btn-v2 btn-primary-v2 btn-lg" style="text-decoration: none;">
+                        🔍 Zarejestruj Własną Domenę (.PL za 19,90 zł)
+                    </a>
+                    <a href="/account/login" class="btn-v2 btn-outline-v2 btn-lg" style="text-decoration: none;">
+                        ⚡ Zaloguj do Panelu Klienta
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer style="padding: 40px 0; border-top: 1px solid rgba(255,255,255,0.08); text-align: center; color: #64748b; font-size: 0.9rem;">
+        <div class="container">
+            <p>&copy; 2026 Adcelero.pl. Wszelkie prawa zastrzeżone. Komunikacja bezpośrednio z rejestrem NASK.</p>
+        </div>
+    </footer>
+
+    <script src="/assets/js/app.js"></script>
+</body>
+</html>

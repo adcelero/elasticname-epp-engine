@@ -1,0 +1,178 @@
+@import pl.elasticname.core.model.Price
+
+@(prices: List[Price])(implicit session: Session, messages: Messages)
+
+@tldPriority = @{
+    List(".pl", ".com.pl", ".net.pl", ".org.pl", ".biz.pl", ".info.pl", ".waw.pl", ".sklep.pl", ".shop.pl", ".nieruchomosci.pl")
+}
+
+@sortedDomains = @{
+    val allDomains = prices.map(_.domain).distinct
+    val priority = tldPriority.filter(allDomains.contains)
+    val remaining = allDomains.filterNot(tldPriority.contains).sorted
+    priority ++ remaining
+}
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cennik Domen – Adcelero.pl</title>
+    <meta name="description" content="Pełny i przejrzysty cennik rejestracji oraz odnowień domen w Adcelero.pl. Zero ukrytych opłat, bezpłatny transfer NASK i stała niska cena.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@300;400;500;600;700&family=Outfit:wght@@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/adcelero2.css">
+</head>
+<body class="adcelero-v2-body">
+    <!-- Ambient Glow Backgrounds -->
+    <div class="glow-bg glow-1"></div>
+    <div class="glow-bg glow-2"></div>
+
+    <!-- Header Navigation -->
+    <header class="header-v2">
+        <div class="container nav-container">
+            <a href="/" class="logo-v2">
+                <span class="logo-icon">⚡</span>
+                <span class="logo-text">adcelero<span class="logo-accent">.pl</span></span>
+            </a>
+            <nav class="nav-links">
+                <a href="/#wyszukiwarka" class="nav-link">Wyszukiwarka</a>
+                <a href="/perelki" class="nav-link">💎 Perełki NASK</a>
+                <a href="/#kalkulator-transferu" class="nav-link">Kalkulator Oszczędności</a>
+                <a href="/prices" class="nav-link active">Cennik Domen</a>
+                <a href="/#porownanie" class="nav-link">Dlaczego My?</a>
+                <a href="/#api" class="nav-link">Dla Deweloperów</a>
+            </nav>
+            <div class="nav-actions">
+                <a href="/account/login" class="btn-v2 btn-outline-v2">Zaloguj się</a>
+                <a href="/account/create" class="btn-v2 btn-primary-v2">Załóż Konto</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero-v2" style="padding-bottom: 30px;">
+            <div class="container hero-container">
+                <div class="badge-v2">
+                    <span class="badge-dot"></span>
+                    Oficjalny Rejestrator Domen NASK
+                </div>
+                <h1 class="hero-title-v2">
+                    Pełny Cennik Domen .PL w <span class="gradient-text">Adcelero.pl</span>
+                </h1>
+                <p class="hero-subtitle-v2" style="margin-bottom: 24px;">
+                    Przejrzyste i stałe ceny rejestracji (19,90 zł) oraz odnowień Standard (59,00 zł / 39,00 zł) bez haczyków. Dla agencji i inwestorów oferujemy <strong>Klub PRO</strong> z rejestracją <strong>15,00 zł netto (18,45 zł brutto)</strong> oraz odnowieniem hurtowym już od <strong>50,00 zł / 30,00 zł netto (At-Cost NASK)</strong>.
+                </p>
+            </div>
+        </section>
+
+        <!-- PRICING TABLE SECTION -->
+        <section class="section pricing-section" style="padding-top: 10px;">
+            <div class="container">
+                <div class="table-responsive pricing-table-wrapper">
+                    <table class="pricing-table">
+                        <thead>
+                            <tr>
+                                <th>Końcówka (TLD)</th>
+                                <th>Rejestracja (1 rok)</th>
+                                <th>
+                                    <span class="desktop-txt">Odnowienie (kolejne lata)</span>
+                                    <span class="mobile-txt">Odnowienie / rok</span>
+                                </th>
+                                <th>Transfer</th>
+                                <th style="text-align: right;">Akcja</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for(d <- sortedDomains) {
+                                @defining(prices.find(p => p.domain == d && p.cmdName == "domainRegister")) { regOpt =>
+                                @defining(prices.find(p => p.domain == d && p.cmdName == "domainRenew")) { renOpt =>
+                                <tr>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <strong style="font-size: 1.15rem; color: #fff; font-family: var(--font-heading);">@d</strong>
+                                            @if(d == ".pl") {
+                                                <span style="background: rgba(0, 242, 254, 0.15); color: var(--primary-cyan); font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; border: 1px solid rgba(0, 242, 254, 0.3);">Najpopularniejsza</span>
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @if(regOpt.isDefined) {
+                                            <div style="font-weight: 600; color: var(--text-main);">
+                                                @("%.2f".format(regOpt.get.nett).replace('.', ',')) zł <small style="opacity: 0.7; font-weight: normal;">netto</small>
+                                            </div>
+                                            <div style="color: var(--text-muted); font-size: 0.85rem;">
+                                                (@("%.2f".format(regOpt.get.gross).replace('.', ',')) zł brutto)
+                                            </div>
+                                        } else {
+                                            <span style="color: var(--text-muted);">-</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if(renOpt.isDefined) {
+                                            <div style="font-weight: 600; color: var(--text-main);">
+                                                @("%.2f".format(renOpt.get.nett).replace('.', ',')) zł <small style="opacity: 0.7; font-weight: normal;">netto</small>
+                                            </div>
+                                            <div style="color: var(--text-muted); font-size: 0.85rem;">
+                                                (@("%.2f".format(renOpt.get.gross).replace('.', ',')) zł brutto)
+                                            </div>
+                                        } else {
+                                            <span style="color: var(--text-muted);">-</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div style="color: #10b981; font-weight: 700;">0,00 zł</div>
+                                        <div style="color: var(--text-muted); font-size: 0.85rem;">(Bezpłatny NASK)</div>
+                                    </td>
+                                    <td style="text-align: right;">
+                                        <a href="/#wyszukiwarka" class="btn btn-sm btn-outline" style="text-decoration: none;">
+                                            Sprawdź dostępność
+                                        </a>
+                                    </td>
+                                </tr>
+                                }}
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Transparency Features Grid -->
+                <div class="grid grid-3" style="margin-top: 48px;">
+                    <div class="feature-card">
+                        <div class="feature-icon">🛡️</div>
+                        <h3>Bezpłatny Transfer (0 zł)</h3>
+                        <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 8px;">
+                            Przeniesienie obsługi domen .PL do Adcelero jest w 100% darmowe. Zachowujesz obecny okres ważności domeny.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔒</div>
+                        <h3>Ochrona Prywatności WHOIS</h3>
+                        <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 8px;">
+                            Dla osób fizycznych ukrywanie danych w rejestrze WHOIS NASK jest automatyczne i całkowicie bezpłatne.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">⚡</div>
+                        <h3>Bezpieczne DNS Anycast & API</h3>
+                        <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 8px;">
+                            Wszystkie domeny korzystają z szybkiej infrastruktury DNS oraz pełnego dostępu do REST API dla automatyzacji.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer style="padding: 40px 0; border-top: 1px solid rgba(255,255,255,0.08); text-align: center; color: #64748b; font-size: 0.9rem; margin-top: 60px;">
+        <div class="container">
+            <p>&copy; 2026 Adcelero.pl. Wszelkie prawa zastrzeżone. Komunikacja bezpośrednio z rejestrem NASK.</p>
+        </div>
+    </footer>
+
+    <script src="/assets/js/app.js"></script>
+</body>
+</html>

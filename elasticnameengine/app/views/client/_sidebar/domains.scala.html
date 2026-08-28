@@ -1,0 +1,37 @@
+@import pl.elasticname.protocol.Domain
+
+@(domainsActive:Int, domainsExpiring:List[Domain])
+
+<div class="glass-panel" style="margin-bottom: 24px;">
+    <div class="panel-header">
+        <div class="panel-title">
+            <span>🌐</span>
+            <span>Portfel Domen</span>
+        </div>
+    </div>
+    <div class="panel-body" style="padding: 16px 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border-color);">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="badge-pill-dot" style="background: var(--success-green); width: 8px; height: 8px;"></span>
+                <span style="font-size: 0.9rem; color: var(--text-main);">Aktywne</span>
+            </div>
+            <strong style="font-family: var(--font-heading); font-size: 1.15rem; color: var(--text-main);">@domainsActive</strong>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border-color);">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="badge-pill-dot" style="background: var(--warning-amber); width: 8px; height: 8px;"></span>
+                <span style="font-size: 0.9rem; color: var(--text-main);">Wygasające</span>
+            </div>
+            <strong style="font-family: var(--font-heading); font-size: 1.15rem; color: @if(domainsExpiring.nonEmpty){var(--warning-amber)}else{var(--text-muted)};">
+                @domainsExpiring.size
+            </strong>
+        </div>
+
+        <div style="margin-top: 16px;">
+            <a href="/" class="btn-dash btn-dash-outline btn-dash-block" style="text-align: center;">
+                <span>+ Zarejestruj nową domenę</span>
+            </a>
+        </div>
+    </div>
+</div>

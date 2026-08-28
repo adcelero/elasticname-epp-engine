@@ -1,0 +1,330 @@
+@import pl.elasticname.core.model.Payment
+@import pl.elasticname.protocol.User
+
+@(payments:List[Payment], pageNr:Int, user:User)(implicit request:Request[Map[String, Seq[String]]])
+
+@totalPages = @{
+    Math.ceil(payments.size / 9.0).toInt max 1
+}
+
+@views.html.client.layout("Wpłaty na Saldo") {
+
+    <div class="page-header-block">
+        <div>
+            <h1 class="page-title">
+                <span>💳</span>
+                <span>Wpłaty na Saldo</span>
+            </h1>
+            <p class="page-subtitle">Zestawienie zaksięgowanych wpłat oraz szybkie doładowanie Twojego konta Adcelero</p>
+        </div>
+        <div>
+            <button type="button" class="btn-dash btn-dash-primary btn-dash-lg" onclick="openTopUpModal()">
+                <span>💳 Doładuj Saldo Online</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="dashboard-layout-grid">
+        <div class="dashboard-main-col">
+
+            @if(payments.nonEmpty) {
+                <div class="glass-panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span>Zarejestrowane Wpłaty</span>
+                        </div>
+                        <span class="badge-pill badge-neutral">Łącznie: @payments.size</span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="client-table">
+                            <thead>
+                                <tr>
+                                    <th>Data Zaksięgowania</th>
+                                    <th>Wartość Netto</th>
+                                    <th>Kwota Wpłaty (PLN)</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for(payment <- payments.slice((pageNr - 1) * 9, (pageNr - 1) * 9 + 9)) {
+                                    <tr>
+                                        <td>
+                                            <div style="font-weight: 600; color: var(--text-main);">
+                                                @payment.date.formatted("%td.%1$tm.%1$tY %1$tT")
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span style="color: var(--text-muted); font-size: 0.9rem;">
+                                                @{(payment.amount / 1.23).formatted("%1.2f")} zł
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <strong style="color: var(--success-green); font-size: 1.1rem;">
+                                                +@payment.amount.formatted("%1.2f") zł
+                                            </strong>
+                                        </td>
+                                        <td>
+                                            <span class="badge-pill badge-active">
+                                                <span class="badge-pill-dot"></span> Zaksięgowano
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    @if(totalPages > 1) {
+                        <div class="pagination-wrap">
+                            <div class="pagination-info">
+                                Wyświetlono @{((pageNr - 1) * 9 + 1) min payments.size}–@{((pageNr - 1) * 9 + 9) min payments.size} z @payments.size wpłat
+                            </div>
+                            <ul class="pagination-list">
+                                @if(pageNr > 1) {
+                                    <li><a href="/account/payments?page=@{pageNr - 1}" class="pagination-btn">‹ Poprzednia</a></li>
+                                }
+                                @for(p <- (pageNr - 2) to (pageNr + 2)) {
+                                    @if(p >= 1 && p <= totalPages) {
+                                        <li><a href="/account/payments?page=@p" class="pagination-btn @if(p == pageNr){active}">@p</a></li>
+                                    }
+                                }
+                                @if(pageNr < totalPages) {
+                                    <li><a href="/account/payments?page=@{pageNr + 1}" class="pagination-btn">Następna ›</a></li>
+                                }
+                            </ul>
+                        </div>
+                    }
+                </div>
+            } else {
+                <div class="glass-panel">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">💳</div>
+                        <h2 class="empty-state-title">Brak historii wpłat</h2>
+                        <p class="empty-state-desc">Nie zarejestrowano jeszcze żadnych wpłat na Twoim saldzie. Skorzystaj z szybkiego doładowania, aby móc rejestrować domeny natychmiastowo.</p>
+                        <button type="button" class="btn-dash btn-dash-primary btn-dash-lg" onclick="openTopUpModal()">
+                            <span>💳 Doładuj Saldo Teraz</span>
+                        </button>
+                    </div>
+                </div>
+            }
+
+        </div>
+
+        <div class="dashboard-side-col">
+            @views.html.client._sidebar.saldo(user)
+
+            <!-- Bank Transfer Details Widget -->
+            <div class="glass-panel" style="margin-top: 20px;">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span>🏦</span>
+                        <span>Przelew Tradycyjny</span>
+                    </div>
+                </div>
+                <div class="panel-body" style="font-size: 0.85rem; line-height: 1.6; color: var(--text-main);">
+                    <div style="margin-bottom: 12px;">
+                        <div style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; font-weight: 700;">Odbiorca:</div>
+                        <strong style="color: #fff;">Adcelero Sp. z o.o.</strong><br>
+                        ul. Prosta 20, 00-850 Warszawa
+                    </div>
+
+                    <div style="margin-bottom: 12px;">
+                        <div style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; font-weight: 700;">Numer Rachunku:</div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.3); padding: 6px 10px; border-radius: 4px; border: 1px solid var(--border-color); margin-top: 2px;">
+                            <code id="bankAccNumber" style="font-family: monospace; font-weight: 700; color: var(--primary-cyan); font-size: 0.82rem;">84 1050 1520 1000 0090 8021 4432</code>
+                            <button type="button" class="btn-dash btn-dash-outline btn-dash-sm" style="padding: 2px 8px; font-size: 0.75rem;" onclick="copyText('84105015201000009080214432', this)">Kopiuj</button>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 12px;">
+                        <div style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; font-weight: 700;">Tytuł Przelewu:</div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.3); padding: 6px 10px; border-radius: 4px; border: 1px solid var(--border-color); margin-top: 2px;">
+                            <code id="bankAccTitle" style="font-family: monospace; font-weight: 700; color: #fff; font-size: 0.82rem;">Zasilenie konta @user.user</code>
+                            <button type="button" class="btn-dash btn-dash-outline btn-dash-sm" style="padding: 2px 8px; font-size: 0.75rem;" onclick="copyText('Zasilenie konta @user.user', this)">Kopiuj</button>
+                        </div>
+                    </div>
+
+                    <div style="font-size: 0.75rem; color: var(--text-dim); border-top: 1px solid var(--border-subtle); padding-top: 10px;">
+                        ⏱️ Przelewy księgowane są automatycznie 3 razy dziennie w godzinach sesji ELIXIR (11:30, 15:30, 17:30).
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top-Up Modal -->
+    <div class="modal-backdrop" id="topUpModalBackdrop" style="display: none; position: fixed; inset: 0; background: rgba(4, 8, 16, 0.85); backdrop-filter: blur(8px); z-index: 9999; justify-content: center; align-items: center; padding: 20px;">
+        <div class="glass-panel" style="max-width: 540px; width: 100%; max-height: 90vh; overflow-y: auto; background: #0c1220; border: 1px solid rgba(0, 242, 254, 0.3); box-shadow: 0 20px 60px rgba(0,0,0,0.7); padding: 28px; border-radius: var(--radius-md); position: relative;">
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 14px; margin-bottom: 20px;">
+                <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--primary-cyan); font-size: 1.2rem;">
+                    <span>💳</span>
+                    <span>Doładowanie Salda Bilingowego</span>
+                </div>
+                <button type="button" class="btn-dash btn-dash-outline btn-dash-sm" onclick="closeTopUpModal()">
+                    ✕
+                </button>
+            </div>
+
+            <div>
+                <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 10px;">
+                    Wybierz kwotę doładowania (brutto):
+                </label>
+
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px;">
+                    <button type="button" class="btn-dash btn-dash-outline amount-preset-btn active" onclick="selectAmount(50, this)" style="padding: 12px; font-size: 1rem; font-weight: 700;">50 zł</button>
+                    <button type="button" class="btn-dash btn-dash-outline amount-preset-btn" onclick="selectAmount(100, this)" style="padding: 12px; font-size: 1rem; font-weight: 700;">100 zł</button>
+                    <button type="button" class="btn-dash btn-dash-outline amount-preset-btn" onclick="selectAmount(200, this)" style="padding: 12px; font-size: 1rem; font-weight: 700;">200 zł</button>
+                </div>
+
+                <div class="form-group-dash" style="margin-bottom: 20px;">
+                    <label class="form-label-dash">Inna kwota (PLN brutto):</label>
+                    <input type="number" id="customAmountInput" class="form-control-dash" value="50" min="10" step="1" oninput="updateCalculations(this.value)">
+                    <div id="amountWarning" style="color: #ef4444; font-size: 0.82rem; margin-top: 6px; font-weight: 500; display: none;">Minimalna kwota zasilenia to 10.00 zł brutto</div>
+                </div>
+
+                <!-- Financial Calculation Card -->
+                <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 14px 16px; margin-bottom: 22px; font-size: 0.85rem; line-height: 1.7;">
+                    <div style="display: flex; justify-content: space-between; color: var(--text-muted);">
+                        <span>Kwota brutto do zapłaty:</span>
+                        <strong id="calcGross" style="color: var(--primary-cyan); font-size: 1rem;">50.00 zł</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; color: var(--text-dim); font-size: 0.8rem;">
+                        <span>Podatek VAT (23%):</span>
+                        <span id="calcVat">9.35 zł</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; color: var(--success-green); font-weight: 600; border-top: 1px solid var(--border-subtle); padding-top: 6px; margin-top: 4px;">
+                        <span>Zasilenie Twojego salda (netto):</span>
+                        <strong id="calcNett">+40.65 zł</strong>
+                    </div>
+                </div>
+
+                <!-- Payment Methods -->
+                <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 10px;">
+                    Wybierz metodę płatności:
+                </label>
+
+                <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px;">
+                    <label style="display: flex; align-items: center; gap: 12px; background: rgba(0, 242, 254, 0.05); border: 1px solid rgba(0, 242, 254, 0.3); border-radius: var(--radius-sm); padding: 12px 16px; cursor: pointer;">
+                        <input type="radio" name="payMethod" value="paypal" checked style="accent-color: var(--primary-cyan);">
+                        <div style="flex: 1;">
+                            <div style="font-weight: 700; color: #fff;">Szybka Płatność Online (PayPal / BLIK / Karty)</div>
+                            <div style="font-size: 0.75rem; color: var(--text-dim);">Natychmiastowe automatyczne zaksięgowanie środków na koncie</div>
+                        </div>
+                    </label>
+                </div>
+
+                <div style="display: flex; gap: 12px;">
+                    <a id="btnProceedPayment" href="/account/dashboard" class="btn-dash btn-dash-primary btn-dash-lg" style="flex: 1; text-align: center; justify-content: center;">
+                        <span>⚡ Przejdź do Płatności</span>
+                    </a>
+                    <button type="button" class="btn-dash btn-dash-outline btn-dash-lg" onclick="closeTopUpModal()">
+                        Anuluj
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function openTopUpModal() {
+            document.getElementById('topUpModalBackdrop').style.display = 'flex';
+            const curVal = document.getElementById('customAmountInput').value;
+            updateCalculations(curVal);
+        }
+
+        function closeTopUpModal() {
+            document.getElementById('topUpModalBackdrop').style.display = 'none';
+        }
+
+        function selectAmount(amt, btn) {
+            document.querySelectorAll('.amount-preset-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.getElementById('customAmountInput').value = amt;
+            updateCalculations(amt);
+        }
+
+        function updateCalculations(grossVal) {
+            const raw = parseFloat(grossVal);
+            const btn = document.getElementById('btnProceedPayment');
+            const warning = document.getElementById('amountWarning');
+
+            if (isNaN(raw) || raw < 10) {
+                if (btn) {
+                    btn.style.opacity = '0.5';
+                    btn.style.cursor = 'not-allowed';
+                    btn.style.pointerEvents = 'none';
+                }
+                if (warning) {
+                    warning.style.display = 'block';
+                }
+                const safeGross = Math.max(0, isNaN(raw) ? 0 : raw);
+                const safeNett = safeGross / 1.23;
+                const safeVat = safeGross - safeNett;
+
+                document.getElementById('calcGross').innerText = safeGross.toFixed(2) + ' zł';
+                document.getElementById('calcVat').innerText = safeVat.toFixed(2) + ' zł';
+                document.getElementById('calcNett').innerText = (safeNett > 0 ? '+' : '') + safeNett.toFixed(2) + ' zł';
+                return;
+            }
+
+            if (btn) {
+                btn.style.opacity = '1';
+                btn.style.cursor = 'pointer';
+                btn.style.pointerEvents = 'auto';
+            }
+            if (warning) {
+                warning.style.display = 'none';
+            }
+
+            const gross = Math.max(0, raw);
+            const nett = gross / 1.23;
+            const vat = gross - nett;
+
+            document.getElementById('calcGross').innerText = gross.toFixed(2) + ' zł';
+            document.getElementById('calcVat').innerText = vat.toFixed(2) + ' zł';
+            document.getElementById('calcNett').innerText = '+' + nett.toFixed(2) + ' zł';
+        }
+
+        function copyText(text, btnElement) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => showCopied(btnElement));
+            } else {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.left = '-9999px';
+                document.body.appendChild(textarea);
+                textarea.focus();
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    showCopied(btnElement);
+                } catch (err) {
+                    console.error('Błąd kopiowania:', err);
+                }
+                document.body.removeChild(textarea);
+            }
+        }
+
+        function showCopied(btn) {
+            if (!btn) return;
+            const orig = btn.innerHTML;
+            btn.innerHTML = '✓ Skopiowano!';
+            btn.style.color = '#10b981';
+            setTimeout(() => {
+                btn.innerHTML = orig;
+                btn.style.color = '';
+            }, 2000);
+        }
+
+        document.getElementById('topUpModalBackdrop').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeTopUpModal();
+            }
+        });
+    </script>
+
+}

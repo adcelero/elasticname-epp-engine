@@ -1,0 +1,299 @@
+@import pl.elasticname.core.model.Payment
+@import pl.elasticname.protocol.User
+
+@(payments:List[Payment], pageNr:Int, user:User)(implicit request:Request[Map[String, Seq[String]]])
+
+@totalPages = @{
+    Math.ceil(payments.size / 9.0).toInt max 1
+}
+
+@views.html.client.layout("Faktury VAT") {
+
+    <div class="page-header-block">
+        <div>
+            <h1 class="page-title">
+                <span>📄</span>
+                <span>Faktury VAT</span>
+            </h1>
+            <p class="page-subtitle">Pobieraj faktury VAT i dokumenty rozliczeniowe za usługi rejestracji i odnowień</p>
+        </div>
+    </div>
+
+    <div class="dashboard-layout-grid">
+        <div class="dashboard-main-col">
+
+            @if(payments.nonEmpty) {
+                <div class="glass-panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span>Wystawione Dokumenty Księgowe</span>
+                        </div>
+                        <span class="badge-pill badge-neutral">Łącznie: @payments.size</span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="client-table">
+                            <thead>
+                                <tr>
+                                    <th>Numer Faktury</th>
+                                    <th>Data Wystawienia</th>
+                                    <th>Wartość Netto</th>
+                                    <th>Kwota Brutto</th>
+                                    <th>Status</th>
+                                    <th style="text-align: right;">Dokument</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for(payment <- payments.slice((pageNr - 1) * 9, (pageNr - 1) * 9 + 9)) {
+                                    @defining(s"FV/${payment.date.formatted("%tY/%1$tm")}/${"%04d".format(payment.id)}") { invoiceNumber =>
+                                    <tr>
+                                        <td>
+                                            <strong style="font-family: monospace; font-size: 0.95rem; color: var(--primary-cyan);">
+                                                @invoiceNumber
+                                            </strong>
+                                        </td>
+                                        <td>
+                                            <div style="font-weight: 500; color: var(--text-main);">
+                                                @payment.date.formatted("%td.%1$tm.%1$tY")
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span style="color: var(--text-muted); font-size: 0.9rem;">
+                                                @{(payment.amount / 1.23).formatted("%1.2f")} zł
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <strong style="color: var(--text-main); font-size: 1.05rem;">
+                                                @payment.amount.formatted("%1.2f") zł
+                                            </strong>
+                                        </td>
+                                        <td>
+                                            <span class="badge-pill badge-active">
+                                                <span class="badge-pill-dot"></span> Wystawiona
+                                            </span>
+                                        </td>
+                                        <td style="text-align: right;">
+                                            <button type="button" 
+                                                    class="btn-dash btn-dash-outline btn-dash-sm" 
+                                                    onclick="showInvoiceModal('@invoiceNumber', '@payment.date.formatted("%td.%1$tm.%1$tY")', '@{(payment.amount / 1.23).formatted("%1.2f")}', '@{(payment.amount - payment.amount / 1.23).formatted("%1.2f")}', '@payment.amount.formatted("%1.2f")', '@user.user', '@user.id')" 
+                                                    title="Podgląd i pobieranie faktury VAT PDF">
+                                                📥 Pobierz PDF
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    @if(totalPages > 1) {
+                        <div class="pagination-wrap">
+                            <div class="pagination-info">
+                                Wyświetlono @{((pageNr - 1) * 9 + 1) min payments.size}–@{((pageNr - 1) * 9 + 9) min payments.size} z @payments.size faktur
+                            </div>
+                            <ul class="pagination-list">
+                                @if(pageNr > 1) {
+                                    <li><a href="/account/invoices?page=@{pageNr - 1}" class="pagination-btn">‹ Poprzednia</a></li>
+                                }
+                                @for(p <- (pageNr - 2) to (pageNr + 2)) {
+                                    @if(p >= 1 && p <= totalPages) {
+                                        <li><a href="/account/invoices?page=@p" class="pagination-btn @if(p == pageNr){active}">@p</a></li>
+                                    }
+                                }
+                                @if(pageNr < totalPages) {
+                                    <li><a href="/account/invoices?page=@{pageNr + 1}" class="pagination-btn">Następna ›</a></li>
+                                }
+                            </ul>
+                        </div>
+                    }
+                </div>
+            } else {
+                <div class="glass-panel">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📄</div>
+                        <h2 class="empty-state-title">Brak wystawionych faktur</h2>
+                        <p class="empty-state-desc">Nie posiadasz jeszcze faktur w systemie. Każda wpłata i zakup domeny generuje automatyczną fakturę VAT.</p>
+                    </div>
+                </div>
+            }
+
+        </div>
+
+        <div class="dashboard-side-col">
+            @views.html.client._sidebar.saldo(user)
+        </div>
+    </div>
+
+    <!-- Invoice Modal -->
+    <div class="modal-backdrop" id="invoiceModalBackdrop" style="display: none; position: fixed; inset: 0; background: rgba(4, 8, 16, 0.85); backdrop-filter: blur(8px); z-index: 9999; justify-content: center; align-items: center; padding: 20px;">
+        <div class="glass-panel printable-invoice-panel" style="max-width: 760px; width: 100%; max-height: 90vh; overflow-y: auto; background: #0c1220; border: 1px solid rgba(0, 242, 254, 0.25); box-shadow: 0 20px 60px rgba(0,0,0,0.6); padding: 32px; border-radius: var(--radius-md); position: relative;">
+            
+            <div class="invoice-no-print" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 16px; margin-bottom: 24px;">
+                <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--primary-cyan); font-size: 1.1rem;">
+                    <span>📄</span>
+                    <span>Podgląd Dokumentu Księgowego</span>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button type="button" class="btn-dash btn-dash-primary btn-dash-sm" onclick="window.print()">
+                        🖨️ Drukuj / Zapisz jako PDF
+                    </button>
+                    <button type="button" class="btn-dash btn-dash-outline btn-dash-sm" onclick="closeInvoiceModal()">
+                        ✕ Zamknij
+                    </button>
+                </div>
+            </div>
+
+            <div class="invoice-paper" style="background: #ffffff; color: #1e293b; padding: 36px; border-radius: 8px; font-family: 'Inter', sans-serif;">
+                <!-- Header -->
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #e2e8f0; padding-bottom: 20px; margin-bottom: 24px;">
+                    <div>
+                        <div style="font-size: 1.6rem; font-weight: 800; color: #0f172a; letter-spacing: -0.02em;">FAKTURA VAT</div>
+                        <div id="invModalNumber" style="font-size: 1.1rem; font-weight: 700; color: #0284c7; margin-top: 4px; font-family: monospace;">FV/2026/01/0001</div>
+                    </div>
+                    <div style="text-align: right; font-size: 0.85rem; color: #64748b;">
+                        <div>Data wystawienia: <strong id="invModalDate" style="color: #0f172a;">16.08.2026</strong></div>
+                        <div>Data sprzedaży: <strong id="invModalSaleDate" style="color: #0f172a;">16.08.2026</strong></div>
+                        <div>Metoda płatności: <strong style="color: #0f172a;">Płatność elektroniczna</strong></div>
+                        <div>Status: <span style="display: inline-block; background: #dcfce7; color: #166534; font-weight: 700; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; margin-top: 4px;">OPŁACONO 100%</span></div>
+                    </div>
+                </div>
+
+                <!-- Seller & Buyer -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 28px; font-size: 0.85rem; line-height: 1.6;">
+                    <div style="background: #f8fafc; padding: 16px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                        <div style="font-weight: 700; color: #475569; text-transform: uppercase; font-size: 0.75rem; margin-bottom: 6px; letter-spacing: 0.05em;">Sprzedawca:</div>
+                        <div style="font-weight: 700; font-size: 1rem; color: #0f172a;">Adcelero Sp. z o.o.</div>
+                        <div>ul. Prosta 20</div>
+                        <div>00-850 Warszawa, Polska</div>
+                        <div style="margin-top: 4px;"><strong>NIP:</strong> 5252819401 | <strong>REGON:</strong> 385892100</div>
+                    </div>
+                    <div style="background: #f8fafc; padding: 16px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                        <div style="font-weight: 700; color: #475569; text-transform: uppercase; font-size: 0.75rem; margin-bottom: 6px; letter-spacing: 0.05em;">Nabywca:</div>
+                        <div id="invModalBuyer" style="font-weight: 700; font-size: 1rem; color: #0f172a;">jan@@example.com</div>
+                        <div id="invModalBuyerId" style="color: #64748b;">ID Klienta: 1</div>
+                        <div>Abonent Usług Adcelero.pl</div>
+                        <div>Polska</div>
+                    </div>
+                </div>
+
+                <!-- Line Items Table -->
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-bottom: 24px;">
+                    <thead>
+                        <tr style="background: #0f172a; color: #ffffff;">
+                            <th style="padding: 10px 12px; text-align: center; width: 40px;">Lp.</th>
+                            <th style="padding: 10px 12px; text-align: left;">Nazwa usługi / towaru</th>
+                            <th style="padding: 10px 12px; text-align: center; width: 50px;">Ilość</th>
+                            <th style="padding: 10px 12px; text-align: right;">Cena netto</th>
+                            <th style="padding: 10px 12px; text-align: center; width: 60px;">VAT</th>
+                            <th style="padding: 10px 12px; text-align: right;">Wartość brutto</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="border-bottom: 1px solid #e2e8f0;">
+                            <td style="padding: 12px; text-align: center;">1</td>
+                            <td style="padding: 12px;">
+                                <strong style="color: #0f172a;">Usługi domenowe i bilingowe – Doładowanie Salda Konta</strong>
+                                <div style="font-size: 0.75rem; color: #64748b;">Rejestracja, obsługa i utrzymanie domen internetowych w rejestrze NASK</div>
+                            </td>
+                            <td style="padding: 12px; text-align: center;">1 szt.</td>
+                            <td id="invModalRowNett" style="padding: 12px; text-align: right;">0.00 zł</td>
+                            <td style="padding: 12px; text-align: center;">23%</td>
+                            <td id="invModalRowGross" style="padding: 12px; text-align: right; font-weight: 700; color: #0f172a;">0.00 zł</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Totals -->
+                <div style="display: flex; justify-content: flex-end; margin-bottom: 28px;">
+                    <div style="width: 280px; font-size: 0.85rem; line-height: 1.8;">
+                        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">
+                            <span>Suma netto:</span>
+                            <strong id="invModalTotalNett">0.00 zł</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #e2e8f0; padding: 4px 0;">
+                            <span>Podatek VAT 23%:</span>
+                            <strong id="invModalTotalVat">0.00 zł</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 1.1rem; padding-top: 8px; color: #0284c7;">
+                            <strong>Do zapłaty (brutto):</strong>
+                            <strong id="invModalTotalGross">0.00 zł</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: #166534; padding-top: 4px;">
+                            <span>Zapłacono:</span>
+                            <strong id="invModalPaid">0.00 zł</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="border-top: 1px dashed #cbd5e1; padding-top: 16px; font-size: 0.75rem; color: #94a3b8; text-align: center;">
+                    Dokument wygenerowany elektronicznie w systemie Adcelero.pl – nie wymaga podpisu odbiorcy ani pieczęci.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        @@media print {
+            body * {
+                visibility: hidden;
+            }
+            #invoiceModalBackdrop,
+            #invoiceModalBackdrop .invoice-paper,
+            #invoiceModalBackdrop .invoice-paper * {
+                visibility: visible;
+            }
+            #invoiceModalBackdrop {
+                position: absolute;
+                inset: 0;
+                background: #ffffff !important;
+                padding: 0 !important;
+                display: block !important;
+            }
+            .printable-invoice-panel {
+                border: none !important;
+                box-shadow: none !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+            }
+            .invoice-no-print {
+                display: none !important;
+            }
+            .invoice-paper {
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+        }
+    </style>
+
+    <script>
+        function showInvoiceModal(number, date, nett, vat, gross, buyer, buyerId) {
+            document.getElementById('invModalNumber').innerText = number;
+            document.getElementById('invModalDate').innerText = date;
+            document.getElementById('invModalSaleDate').innerText = date;
+            document.getElementById('invModalBuyer').innerText = buyer;
+            document.getElementById('invModalBuyerId').innerText = 'ID Klienta: ' + buyerId;
+            document.getElementById('invModalRowNett').innerText = nett + ' zł';
+            document.getElementById('invModalRowGross').innerText = gross + ' zł';
+            document.getElementById('invModalTotalNett').innerText = nett + ' zł';
+            document.getElementById('invModalTotalVat').innerText = vat + ' zł';
+            document.getElementById('invModalTotalGross').innerText = gross + ' zł';
+            document.getElementById('invModalPaid').innerText = gross + ' zł';
+            
+            const backdrop = document.getElementById('invoiceModalBackdrop');
+            backdrop.style.display = 'flex';
+        }
+
+        function closeInvoiceModal() {
+            document.getElementById('invoiceModalBackdrop').style.display = 'none';
+        }
+
+        document.getElementById('invoiceModalBackdrop').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeInvoiceModal();
+            }
+        });
+    </script>
+
+}

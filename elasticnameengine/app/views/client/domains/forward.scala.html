@@ -1,0 +1,83 @@
+@import pl.elasticname.protocol.Domain
+@import play.api.libs.json.JsValue
+@import pl.elasticname.core.dns.ZoneDefinition
+@import pl.elasticname.core.dns.Record
+
+@(domain: Domain, forwarded:Option[JsValue], zone:Option[ZoneDefinition])(implicit request:Request[Map[String, Seq[String]]])
+
+@views.html.client.layout(s"Przekierowanie IP: ${domain.name}") {
+
+    <div class="page-header-block">
+        <div>
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                <a href="/domains/manage?domainName=@domain.name" class="auth-link" style="font-size: 0.85rem;">← Wróć do opcji domeny</a>
+            </div>
+            <h1 class="page-title">
+                <span>🌐</span>
+                <span>Przekierowanie na Adres IP: <span class="gradient-text">@domain.name</span></span>
+            </h1>
+            <p class="page-subtitle">Ustaw rekord A, aby skierować domenę bezpośrednio na adres IPv4 Twojego serwera</p>
+        </div>
+    </div>
+
+    <div class="dashboard-layout-grid" style="grid-template-columns: 1fr 340px;">
+        <div class="dashboard-main-col">
+
+            <div class="glass-panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span>Konfiguracja Rekordu A (IPv4)</span>
+                    </div>
+                </div>
+
+                <div class="panel-body">
+                    <form action="/domains/forward?domainName=@domain.name" method="post">
+                        
+                        <div class="form-group-dash">
+                            <label class="form-label-dash">Docelowy Adres IPv4 Serwera <span style="color: var(--primary-cyan);">*</span></label>
+                            
+                            @if(zone.isDefined) {
+                                <input type="text" class="form-control-dash" name="ip" value="@zone.get.records.find(record => record.recordType == "A" && record.domain == s"${domain.name}.").getOrElse(new Record(recordType = "", domain = "", content = "")).content" placeholder="np. 195.187.12.34" required style="font-family: monospace;">
+                            } else {
+                                <input type="text" class="form-control-dash" name="ip" value="" placeholder="np. 195.187.12.34" required style="font-family: monospace;">
+                            }
+
+                            <div class="form-hint-dash">Wpisz publiczny adres IPv4 maszyny, na której skonfigurowany jest serwer WWW (Nginx, Apache, Node.js).</div>
+                        </div>
+
+                        <div style="display: flex; align-items: center; gap: 12px; margin-top: 28px;">
+                            <button type="submit" class="btn-dash btn-dash-primary btn-dash-lg">
+                                <span>💾 Ustaw Rekord A</span>
+                            </button>
+                            <a href="/domains/manage?domainName=@domain.name" class="btn-dash btn-dash-outline btn-dash-lg">
+                                Anuluj
+                            </a>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="dashboard-side-col">
+            <div class="glass-panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span>ℹ️</span>
+                        <span>Informacje</span>
+                    </div>
+                </div>
+                <div class="panel-body" style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;">
+                    <p style="margin-bottom: 12px;">
+                        Przekierowanie IP automatycznie konfiguruje wpisy DNS w Anycast Cloud Adcelero.
+                    </p>
+                    <p>
+                        Po zapisaniu zmiana staje się aktywna w ciągu kilku minut na całym świecie.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+}

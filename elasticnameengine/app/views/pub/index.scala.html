@@ -1,0 +1,338 @@
+@()(implicit session: Session, messages: Messages)
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adcelero.pl – Rejestrator Domen .PL Bez Ukrytych Opłat</title>
+    <meta name="description" content="Koniec z pułapkami 'domena za 1 zł'. W Adcelero oferujemy proste, uczciwe i przejrzyste ceny domen .pl bez niespodzianek przy odnowieniu.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@300;400;500;600;700&family=Outfit:wght@@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/adcelero2.css">
+</head>
+<body class="adcelero-v2-body">
+    <!-- Ambient Glow Backgrounds -->
+    <div class="glow-bg glow-1"></div>
+    <div class="glow-bg glow-2"></div>
+
+    <!-- Header Navigation -->
+    <header class="header-v2">
+        <div class="container nav-container">
+            <a href="/" class="logo-v2">
+                <span class="logo-icon">⚡</span>
+                <span class="logo-text">adcelero<span class="logo-accent">.pl</span></span>
+            </a>
+            <nav class="nav-links">
+                <a href="#wyszukiwarka" class="nav-link active">Wyszukiwarka</a>
+                <a href="/perelki" class="nav-link">💎 Perełki NASK</a>
+                <a href="#kalkulator-transferu" class="nav-link">Kalkulator Oszczędności</a>
+                <a href="/prices" class="nav-link">Cennik Domen</a>
+                <a href="#porownanie" class="nav-link">Dlaczego My?</a>
+                <a href="#api" class="nav-link">Dla Deweloperów</a>
+            </nav>
+            <div class="nav-actions">
+                <a href="/account/login" class="btn-v2 btn-outline-v2">Zaloguj się</a>
+                <a href="/account/create" class="btn-v2 btn-primary-v2">Załóż Konto</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero-v2">
+            <div class="container hero-container">
+                <div class="badge-v2">
+                    <span class="badge-dot"></span>
+                    Oficjalny Rejestrator Domen NASK
+                </div>
+                <h1 class="hero-title-v2">
+                    Zero haczyków.<br>
+                    <span class="gradient-text">Uczciwa cena domen .PL</span> dziś i przy odnowieniu.
+                </h1>
+                <p class="hero-subtitle-v2">
+                    Koniec z pułapkami „domena za 1 zł”, gdzie odnowienie kosztuje 200 zł/rok. W Adcelero stawiamy na stałą, przejrzystą marżę i 100% automatyzacji.
+                </p>
+
+                <!-- Search Card -->
+                <div class="search-card-v2" id="wyszukiwarka">
+                    <form id="domainSearchForm" class="search-form-v2" action="/web-domain/search" method="POST" novalidate>
+                        <div class="input-wrapper-v2">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="domainInput" name="domain_name" placeholder="Wpisz nazwę swojej domeny (np. mojbiznes)" autocomplete="off" required>
+                            <span class="tld-suffix" id="tldSuffix">.pl</span>
+                        </div>
+                        <button type="submit" class="btn-v2 btn-primary-v2 btn-search-submit">
+                            <span>Sprawdź dostępność</span>
+                            <span>→</span>
+                        </button>
+                    </form>
+
+                    <!-- Validation Message Container -->
+                    <div id="searchValidationError" class="validation-msg hidden"></div>
+
+                    <!-- Popular TLD Quick Badges -->
+                    <div class="tld-badges-v2">
+                        <span class="tld-badge-v2 active" data-tld=".pl">.pl <small>19,90 zł / 59,00 zł</small></span>
+                        <span class="tld-badge-v2" data-tld=".com.pl">.com.pl <small>19,90 zł / 39,00 zł</small></span>
+                        <span class="tld-badge-v2" data-tld=".net.pl">.net.pl <small>19,90 zł / 39,00 zł</small></span>
+                        <span class="tld-badge-v2" data-tld=".org.pl">.org.pl <small>19,90 zł / 39,00 zł</small></span>
+                        <span class="tld-badge-v2" data-tld=".waw.pl">.waw.pl <small>19,90 zł / 39,00 zł</small></span>
+                    </div>
+                </div>
+
+                <!-- Search Results Output Container -->
+                <div id="searchResults" class="search-results-container hidden"></div>
+            </div>
+        </section>
+
+        <!-- BULK TRANSFER SAVINGS CALCULATOR SECTION -->
+        <span id="transfer-masowy" style="display:block; position:relative; top:-70px; visibility:hidden;"></span>
+        <section class="section transfer-section" id="kalkulator-transferu">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">Kalkulator Masowego Transferu</span>
+                    <h2>Masz domeny w Nazwa.pl, Cyberfolks lub Home?</h2>
+                    <p>Oblicz ile tysięcy złotych zaoszczędzisz rocznie, przenosząc swoje portfolio domen do Adcelero.pl.</p>
+                </div>
+
+                <div class="grid grid-2">
+                    <div class="transfer-card">
+                        <h3>1. Podaj listę swoich domen .PL</h3>
+                        <p class="transfer-hint">Wklej nazwy domen (jedna pod drugą):</p>
+                        <textarea id="bulkDomainTextarea" placeholder="mojafirma.pl&#10;sklep-online.pl&#10;portal24.pl" rows="5" class="transfer-textarea"></textarea>
+                        
+                        <div id="bulkErrorHint" class="validation-msg hidden"></div>
+
+                        <!-- Current Registrar Selection Controls -->
+                        <div class="provider-selector-wrap" style="margin-top: 20px;">
+                            <label class="provider-label-title">Wybierz swojego obecnego rejestratora:</label>
+                            <div class="provider-radio-group">
+                                <label class="provider-radio-label">
+                                    <input type="radio" name="currentProvider" value="nazwa" checked>
+                                    <span class="provider-radio-box">
+                                        <span class="provider-name">Nazwa.pl</span>
+                                        <span class="provider-price">249,00 zł / rok</span>
+                                    </span>
+                                </label>
+                                <label class="provider-radio-label">
+                                    <input type="radio" name="currentProvider" value="home">
+                                    <span class="provider-radio-box">
+                                        <span class="provider-name">Home.pl</span>
+                                        <span class="provider-price">189,00 zł / rok</span>
+                                    </span>
+                                </label>
+                                <label class="provider-radio-label">
+                                    <input type="radio" name="currentProvider" value="cyberfolks">
+                                    <span class="provider-radio-box">
+                                        <span class="provider-name">Cyberfolks</span>
+                                        <span class="provider-price">169,00 zł / rok</span>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="transfer-card result-card">
+                        <div>
+                            <h3>2. Twoja roczna kalkulacja oszczędności</h3>
+                            <div class="domain-count-badge">
+                                Rozpoznano: <strong id="domainCountDisplay">1 domena</strong>
+                            </div>
+                            <div class="savings-breakdown">
+                                <div class="breakdown-item">
+                                    <span>Obecny roczny koszt odnowień:</span>
+                                    <span class="cost-old" id="oldCostDisplay">249,00 zł / rok</span>
+                                </div>
+                                <div class="breakdown-item">
+                                    <span>Koszt w Adcelero.pl:</span>
+                                    <span class="cost-new" id="newCostDisplay">59,00 zł / rok</span>
+                                </div>
+                                <hr class="breakdown-divider">
+                                <div class="breakdown-item highlight-savings">
+                                    <span>Zostaje w Twojej kieszeni:</span>
+                                    <span class="savings-amount" id="savingsAmountDisplay">190,00 zł netto / rok</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn-v2 btn-primary-v2 btn-block btn-lg" id="btnStartBulkTransfer" style="margin-top: 24px;">
+                            ⚡ Rozpocznij Bezpłatny Transfer Domen (0 zł)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRICING TABLE SECTION -->
+        <section class="section pricing-section" id="cennik">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">Cennik Domen</span>
+                    <h2>Przejrzyste stawki dla popularnych rozszerzeń</h2>
+                    <p>Wszystkie ceny są stałe i niezmienne – bez ukrytych opłat aktywacyjnych i kar umownych.</p>
+                </div>
+
+                <div class="pricing-table-wrapper">
+                    <table class="pricing-table">
+                        <thead>
+                            <tr>
+                                <th>Końcówka (TLD)</th>
+                                <th>Rejestracja (netto)</th>
+                                <th>Odnowienie Standard (netto)</th>
+                                <th>Klub PRO / Agencja (rej. / odn.)</th>
+                                <th>Transfer</th>
+                                <th style="text-align: right;">Akcja</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>.pl</strong></td>
+                                <td>19,90 zł <small style="opacity: 0.7;">(24,48 zł brutto)</small></td>
+                                <td>59,00 zł <small style="opacity: 0.7;">(72,57 zł brutto)</small></td>
+                                <td style="color: var(--primary-cyan); font-weight: 700;">15,00 zł / 50,00 zł <small style="opacity: 0.7; font-weight: normal; color: var(--text-muted);">(18,45 / 61,50 brutto)</small></td>
+                                <td class="free-text">0,00 zł</td>
+                                <td style="text-align: right;"><button type="button" class="btn btn-sm btn-outline select-tld" data-tld=".pl">Wybierz</button></td>
+                            </tr>
+                            <tr>
+                                <td><strong>.com.pl</strong></td>
+                                <td>19,90 zł <small style="opacity: 0.7;">(24,48 zł brutto)</small></td>
+                                <td>39,00 zł <small style="opacity: 0.7;">(47,97 zł brutto)</small></td>
+                                <td style="color: var(--primary-cyan); font-weight: 700;">15,00 zł / 30,00 zł <small style="opacity: 0.7; font-weight: normal; color: var(--text-muted);">(18,45 / 36,90 brutto)</small></td>
+                                <td class="free-text">0,00 zł</td>
+                                <td style="text-align: right;"><button type="button" class="btn btn-sm btn-outline select-tld" data-tld=".com.pl">Wybierz</button></td>
+                            </tr>
+                            <tr>
+                                <td><strong>.net.pl / .org.pl</strong></td>
+                                <td>19,90 zł <small style="opacity: 0.7;">(24,48 zł brutto)</small></td>
+                                <td>39,00 zł <small style="opacity: 0.7;">(47,97 zł brutto)</small></td>
+                                <td style="color: var(--primary-cyan); font-weight: 700;">15,00 zł / 30,00 zł <small style="opacity: 0.7; font-weight: normal; color: var(--text-muted);">(18,45 / 36,90 brutto)</small></td>
+                                <td class="free-text">0,00 zł</td>
+                                <td style="text-align: right;"><button type="button" class="btn btn-sm btn-outline select-tld" data-tld=".net.pl">Wybierz</button></td>
+                            </tr>
+                            <tr>
+                                <td><strong>.waw.pl / regionalne</strong></td>
+                                <td>19,90 zł <small style="opacity: 0.7;">(24,48 zł brutto)</small></td>
+                                <td>39,00 zł <small style="opacity: 0.7;">(47,97 zł brutto)</small></td>
+                                <td style="color: var(--primary-cyan); font-weight: 700;">15,00 zł / 30,00 zł <small style="opacity: 0.7; font-weight: normal; color: var(--text-muted);">(18,45 / 36,90 brutto)</small></td>
+                                <td class="free-text">0,00 zł</td>
+                                <td style="text-align: right;"><button type="button" class="btn btn-sm btn-outline select-tld" data-tld=".waw.pl">Wybierz</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="text-align: center; margin-top: 32px;">
+                    <a href="/prices" class="btn-v2 btn-outline-v2" style="padding: 14px 28px; font-size: 1rem;">
+                        Zobacz Pełny Cennik Wszystkich 33+ Rozszerzeń →
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pricing Comparison Section -->
+        <section class="section comparison-section" id="porownanie">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">Porównanie Rynkowe</span>
+                    <h2>Ile naprawdę płacisz za domenę w perspektywie 3 lat?</h2>
+                </div>
+
+                <div class="comparison-card-v2">
+                    <div class="comparison-header-v2">
+                        <div>Dostawca</div>
+                        <div>Rejestracja (1 rok)</div>
+                        <div>Odnowienie (kolejne lata)</div>
+                        <div>Suma za 3 lata</div>
+                    </div>
+                    
+                    <div class="comparison-row-v2 highlight-row-v2">
+                        <div>
+                            <strong style="font-size: 1.1rem; color: #fff;">⚡ Adcelero.pl</strong><br>
+                            <span class="tag-honest">Uczciwe Zasady</span>
+                        </div>
+                        <div style="color: #10b981; font-weight: 700;">19,90 zł</div>
+                        <div style="color: #10b981; font-weight: 700;">59,00 zł</div>
+                        <div style="color: #00f2fe; font-weight: 800; font-size: 1.2rem;">137,90 zł</div>
+                    </div>
+
+                    <div class="comparison-row-v2">
+                        <div>Popularny Rejestrator N.</div>
+                        <div>1,00 zł*</div>
+                        <div style="color: #ef4444;">249,00 zł</div>
+                        <div>499,00 zł</div>
+                    </div>
+
+                    <div class="comparison-row-v2">
+                        <div>Popularny Rejestrator C.</div>
+                        <div>9,90 zł*</div>
+                        <div style="color: #ef4444;">169,00 zł</div>
+                        <div>347,90 zł</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DEVELOPER API SECTION -->
+        <section class="section api-section" id="api">
+            <div class="container grid grid-2">
+                <div class="api-content">
+                    <span class="section-tag">API First</span>
+                    <h2>Natywne REST API dla automatyzacji</h2>
+                    <p>Zbudowaliśmy nasz silnik z myślą o deweloperach. Rejestruj domeny, zarządzaj rekordami DNS i delegacją bezpośrednio ze swojego kodu.</p>
+                    <div class="code-snippets-list" style="margin-top: 20px;">
+                        <div class="api-item" style="margin-bottom: 10px;"><code>POST /api/domain/check</code> – Sprawdzanie dostępności</div>
+                        <div class="api-item" style="margin-bottom: 10px;"><code>POST /api/domain/register</code> – Natychmiastowa rejestracja</div>
+                        <div class="api-item"><code>POST /api/domain/delegate</code> – Zmiana serwerów DNS</div>
+                    </div>
+                </div>
+                <div class="code-box">
+                    <div class="code-header">
+                        <span class="code-dot red"></span>
+                        <span class="code-dot yellow"></span>
+                        <span class="code-dot green"></span>
+                        <span class="code-title">example_register.json</span>
+                    </div>
+                    <pre><code>curl -X POST https://adcelero.pl/api/domain/check \
+  -H "Content-Type: application/json" \
+  -d '{
+    "domain": "mojbiznes.pl",
+    "apiKey": "adc_live_9f82k1a..."
+  }'
+
+<span class="code-comment">// Odpowiedź JSON (Scala Engine):</span>
+{
+  <span class="code-key">"success"</span>: true,
+  <span class="code-key">"domain"</span>: <span class="code-str">"mojbiznes.pl"</span>,
+  <span class="code-key">"available"</span>: true,
+  <span class="code-key">"priceRegistration"</span>: 19.90,
+  <span class="code-key">"priceRenewal"</span>: 59.00
+}</code></pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Cart Drawer Modal -->
+    <div id="cartModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modalTitle">Zamówienie Domeny</h3>
+                <button class="modal-close" id="btnCloseCart" aria-label="Zamknij">&times;</button>
+            </div>
+            <div class="modal-body" id="cartModalBody">
+                <!-- Dynamic Content -->
+            </div>
+        </div>
+    </div>
+
+    <footer style="padding: 40px 0; border-top: 1px solid rgba(255,255,255,0.08); text-align: center; color: #64748b; font-size: 0.9rem;">
+        <div class="container">
+            <p>&copy; 2026 Adcelero.pl. Wszelkie prawa zastrzeżone. Komunikacja bezpośrednio z rejestrem NASK.</p>
+        </div>
+    </footer>
+
+    <script src="/assets/js/app.js"></script>
+</body>
+</html>

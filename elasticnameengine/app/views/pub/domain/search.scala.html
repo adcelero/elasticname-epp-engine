@@ -1,0 +1,82 @@
+@(domainName:String, domainSuggestions:List[pl.elasticname.core.model.Price])(implicit session: Session, messages: Messages)
+
+@views.html.pub.page.layout("Wyniki Wyszukiwania Domeny", showSearchBar = true, domainName) {
+
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Wyniki Wyszukiwania</span>
+                <h2>Dostępność domeny: <span class="gradient-text">@domainName</span></h2>
+                <p>Sprawdź status w rejestrze NASK i wybierz najkorzystniejsze rozszerzenie.</p>
+            </div>
+
+            <div class="auth-container-wide">
+                <div class="glass-panel" style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); overflow: hidden; backdrop-filter: blur(16px);">
+                    <div class="table-responsive">
+                        <table class="client-table">
+                            <thead>
+                                <tr>
+                                    <th>@messages("www.public.search.domain")</th>
+                                    <th>@messages("www.public.search.price") (brutto)</th>
+                                    <th style="text-align: right;">Status / Akcja</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if(domainName.contains(".") && !domainSuggestions.exists(price => price.domain == domainName)) {
+                                    <tr>
+                                        <td>
+                                            <div class="domain-cell-name">
+                                                <span>@{domainName.substring(0, domainName.indexOf("."))}</span><span class="domain-tld-accent">@{domainName.substring(domainName.indexOf("."))}</span>
+                                            </div>
+                                        </td>
+                                        <td><span style="color: var(--text-muted);">-</span></td>
+                                        <td style="text-align: right;">
+                                            <div style="display: inline-flex; align-items: center; gap: 10px;">
+                                                <span class="badge-pill badge-danger"><span class="badge-pill-dot"></span> @messages("www.public.search.not_available")</span>
+                                                <form method="post" action="/basket/transfer-domain" style="display: inline;">
+                                                    <input type="hidden" name="domain_name" value="@{domainName}">
+                                                    <button type="submit" class="btn-dash btn-dash-outline btn-dash-sm">Przenieś za 0 zł</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+
+                                @for(price <- domainSuggestions) {
+                                    <tr>
+                                        <td>
+                                            <div class="domain-cell-name">
+                                                <span>@{price.domain.substring(0, price.domain.indexOf("."))}</span><span class="domain-tld-accent">@{price.domain.substring(price.domain.indexOf("."))}</span>
+                                                @if(price.domain == domainName) {
+                                                    <span class="badge-pill badge-active"><span class="badge-pill-dot"></span> Dokładne dopasowanie</span>
+                                                }
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <strong style="color: var(--primary-cyan); font-size: 1.05rem;">@price.gross.formatted("%1.2f") zł</strong>
+                                            <small style="color: var(--text-dim); display: block; font-size: 0.75rem;">(@price.nett.formatted("%1.2f") zł netto)</small>
+                                        </td>
+                                        <td style="text-align: right;">
+                                            <form method="post" action="/basket/register-domain" style="display: inline;">
+                                                <input type="hidden" name="domain_name" value="@price.domain">
+                                                <button type="submit" class="btn-dash btn-dash-primary">
+                                                    <span>@messages("www.public.search.button_buy")</span>
+                                                    <span>→</span>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script type="text/javascript" src="/assets/js/forms.js"></script>
+    <script type="text/javascript">
+        $('#contact-form').form('#action-search');
+    </script>
+}(session, messages)

@@ -1,0 +1,25 @@
+@import pl.elasticname.protocol.User
+
+@(user:User)
+
+<div class="glass-panel" style="margin-bottom: 24px;">
+    <div class="panel-header">
+        <div class="panel-title">
+            <span>💰</span>
+            <span>Twoje Saldo</span>
+        </div>
+    </div>
+    <div class="panel-body">
+        <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px;">Dostępne środki (brutto)</div>
+        <div style="font-family: var(--font-heading); font-size: 2.2rem; font-weight: 800; color: var(--primary-cyan); line-height: 1.1; margin-bottom: 8px;">
+            @{(user.balance * 1.23).formatted("%1.2f")} zł
+        </div>
+        <div style="font-size: 0.85rem; color: var(--text-dim); margin-bottom: 20px;">
+            (@{user.balance.formatted("%1.2f")} zł netto)
+        </div>
+
+        <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;">
+            💡 Środki z salda pozwalają na błyskawiczne, automatyczne odnawianie i rejestrację domen jednym kliknięciem.
+        </div>
+    </div>
+</div>

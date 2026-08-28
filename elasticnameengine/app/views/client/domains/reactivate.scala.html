@@ -1,0 +1,130 @@
+@import pl.elasticname.protocol.Domain
+@import java.sql.Timestamp
+
+@(domainsActive:Int, domainsExpiring:List[Domain], domainsToReactivate:List[Domain], pageNr: Int)(implicit request:Request[Map[String, Seq[String]]])
+
+@totalPages = @{
+    Math.ceil(domainsToReactivate.size / 9.0).toInt max 1
+}
+
+@views.html.client.layout("Domeny do Odzyskania") {
+
+    <div class="page-header-block">
+        <div>
+            <h1 class="page-title">
+                <span>🔄</span>
+                <span>Domeny do Odzyskania</span>
+            </h1>
+            <p class="page-subtitle">Domeny wygasłe znajdujące się w okresie kwarantanny rejestru NASK (30 dni na odzyskanie)</p>
+        </div>
+    </div>
+
+    <div class="dashboard-layout-grid">
+        <div class="dashboard-main-col">
+
+            @if(domainsToReactivate.nonEmpty) {
+                <div class="glass-panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span style="color: var(--danger-red);">⚠️</span>
+                            <span>Kwarantanna NASK (Odzyskaj zanim domena trafi na rynek)</span>
+                        </div>
+                        <span class="badge-pill badge-danger">
+                            Łącznie: @domainsToReactivate.size
+                        </span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="client-table">
+                            <thead>
+                                <tr>
+                                    <th>Nazwa Domeny</th>
+                                    <th>Data Wygaśnięcia</th>
+                                    <th>Status</th>
+                                    <th style="text-align: right;">Akcja</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for(domain <- domainsToReactivate.slice((pageNr - 1) * 9, (pageNr - 1) * 9 + 9)) {
+                                    <tr>
+                                        <td>
+                                            <div class="domain-cell-name">
+                                                <span>@domain.name</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div style="font-weight: 600; color: var(--danger-red);">
+                                                @Timestamp.valueOf(domain.dateExpire.get.toLocalDateTime).format("dd.MM.yyyy HH:mm")
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge-pill badge-danger">
+                                                <span class="badge-pill-dot"></span> Wygasła (Kwarantanna)
+                                            </span>
+                                        </td>
+                                        <td style="text-align: right;">
+                                            <form method="post" action="/basket/reactivate-domain" style="display: inline;">
+                                                <input type="hidden" name="domain_name" value="@domain.name">
+                                                <button type="submit" class="btn-dash btn-dash-danger btn-dash-sm">
+                                                    🔄 Odzyskaj domenę
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    @if(totalPages > 1) {
+                        <div class="pagination-wrap">
+                            <div class="pagination-info">
+                                Wyświetlono @{((pageNr - 1) * 9 + 1) min domainsToReactivate.size}–@{((pageNr - 1) * 9 + 9) min domainsToReactivate.size} z @domainsToReactivate.size domen
+                            </div>
+
+                            <ul class="pagination-list">
+                                @if(pageNr > 1) {
+                                    <li>
+                                        <a href="/domains/reactivate?page=@{pageNr - 1}" class="pagination-btn">‹ Poprzednia</a>
+                                    </li>
+                                }
+
+                                @for(p <- (pageNr - 2) to (pageNr + 2)) {
+                                    @if(p >= 1 && p <= totalPages) {
+                                        <li>
+                                            <a href="/domains/reactivate?page=@p" class="pagination-btn @if(p == pageNr){active}">@p</a>
+                                        </li>
+                                    }
+                                }
+
+                                @if(pageNr < totalPages) {
+                                    <li>
+                                        <a href="/domains/reactivate?page=@{pageNr + 1}" class="pagination-btn">Następna ›</a>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    }
+                </div>
+            } else {
+                <div class="glass-panel">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🛡️</div>
+                        <h2 class="empty-state-title">Brak domen w kwarantannie</h2>
+                        <p class="empty-state-desc">Żadna z Twoich domen nie została zablokowana ani nie oczekuje na odzyskanie.</p>
+                        <a href="/domains/active" class="btn-dash btn-dash-outline">
+                            <span>Przejdź do aktywnych domen</span>
+                        </a>
+                    </div>
+                </div>
+            }
+
+        </div>
+
+        <div class="dashboard-side-col">
+            @views.html.client._sidebar.domains(domainsActive, domainsExpiring)
+        </div>
+    </div>
+
+}

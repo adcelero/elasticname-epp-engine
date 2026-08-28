@@ -1,0 +1,59 @@
+@()(implicit session: Session, messages: Messages)
+
+@views.html.pub.page.layout("Regulamin i Warunki Świadczenia Usług", showSearchBar = false) {
+
+    <section class="section">
+        <div class="container">
+            <div class="section-header" style="max-width: 800px;">
+                <span class="section-tag">Dokumenty Prawne</span>
+                <h2>@messages("www.public.termsofuse.title")</h2>
+                <p>Zasady rejestracji, utrzymania i transferu domen internetowych w rejestrze NASK za pośrednictwem Adcelero.</p>
+            </div>
+
+            <div class="auth-container-wide">
+                <div class="glass-panel" style="padding: 36px 40px; color: var(--text-main); font-size: 0.95rem; line-height: 1.8;">
+                    
+                    <h3 style="color: var(--primary-cyan); font-size: 1.25rem; margin-bottom: 12px; font-family: var(--font-heading);">Definicje</h3>
+                    <p style="margin-bottom: 16px; color: var(--text-muted);">
+                        <strong style="color: #fff;">Registry</strong> – Operator polskiej domeny .pl (NASK) działający według reguł utworzonych przez ICANN, i który zezwala Adcelero na rejestrowanie i przedłużanie domen.
+                    </p>
+                    <p style="margin-bottom: 24px; color: var(--text-muted);">
+                        <strong style="color: #fff;">Registrar (Rejestrator)</strong> – Partner Registry, będący pośrednikiem technicznym (Adcelero), u którego zamawiane są domeny, i który przedstawia te zamówienia do Registry.
+                    </p>
+
+                    <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 18px; margin-bottom: 28px;">
+                        <p style="margin-bottom: 8px;"><strong>Niniejsza umowa jest zawierana pomiędzy:</strong></p>
+                        <p style="color: var(--text-muted); margin-bottom: 6px;">1. Firmą <strong>Adcelero</strong>, mającą swoją siedzibę w Chlebnej 79a, 38-460 Jedlicze, zwaną dalej <strong>Adcelero</strong>,</p>
+                        <p style="color: var(--text-muted); margin-bottom: 12px;">2. a osobą fizyczną lub prawną zwaną dalej <strong>Klientem</strong>.</p>
+                        <p style="font-size: 0.85rem; color: var(--primary-cyan);">Domena przyznawana jest pierwszemu podmiotowi, który złoży zamówienie i dokona skutecznej opłaty.</p>
+                    </div>
+
+                    <h3 style="color: var(--primary-cyan); font-size: 1.25rem; margin-top: 24px; margin-bottom: 12px; font-family: var(--font-heading);">§ 1. Przedmiot Umowy</h3>
+                    <p style="color: var(--text-muted); margin-bottom: 20px;">
+                        Adcelero jest upoważnione do rejestrowania w imieniu swoich Klientów domen oraz do ich odnawiania w rejestrze NASK. Klient ma możliwość rejestracji dostępnych domen zgodnie z aktualnym cennikiem.
+                    </p>
+
+                    <h3 style="color: var(--primary-cyan); font-size: 1.25rem; margin-top: 24px; margin-bottom: 12px; font-family: var(--font-heading);">§ 2. Procedura Rejestracji Domeny</h3>
+                    <p style="color: var(--text-muted); margin-bottom: 12px;">
+                        2.1. Każde zamówienie rejestracji domeny jest równoznaczne z wcześniejszą, pełną akceptacją reguł administracyjnych i technicznych NASK/ICANN.
+                    </p>
+                    <p style="color: var(--text-muted); margin-bottom: 12px;">
+                        2.2. Klient zobowiązany jest dostarczyć wszelkich informacji niezbędnych do rejestracji wybranej domeny (dane Abonenta, serwery DNS).
+                    </p>
+                    <p style="color: var(--text-muted); margin-bottom: 12px;">
+                        2.3. Adcelero przesyła zamówienia do Registry z wykorzystaniem bezpiecznego, bezpośredniego protokołu EPP.
+                    </p>
+                    <p style="color: var(--text-muted); margin-bottom: 20px;">
+                        2.4. Do Klienta należy uregulowanie płatności za odnowienie domeny przed terminem jej wygaśnięcia.
+                    </p>
+
+                    <h3 style="color: var(--primary-cyan); font-size: 1.25rem; margin-top: 24px; margin-bottom: 12px; font-family: var(--font-heading);">§ 3. Czas Trwania Umowy</h3>
+                    <p style="color: var(--text-muted); margin-bottom: 20px;">
+                        Niniejsza umowa jest ważna przez cały opłacony okres rejestracji domeny wybrany przez Klienta, w tym okres ewentualnego przedłużenia.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+}(session, messages)

@@ -1,0 +1,13 @@
+.btn-huge {
+
+}
+.btn-huge span {
+    font-size: 40pt;
+    color: white;
+}
+
+.dialog-error {
+    background-color: #d8b4b7; color: #750606; border: solid 1px #750606; border-radius: 0.25em;
+    padding-left: 4em;padding-top: 1em; padding-bottom: 1em;
+}
+.dialog-error h4 { color: #750606; }

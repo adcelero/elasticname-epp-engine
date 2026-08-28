@@ -1,0 +1,157 @@
+@import pl.elasticname.protocol.Domain
+
+@(domainName:String)(implicit request:Request[Map[String, Seq[String]]])
+
+@views.html.client.layout(s"Zarządzanie domeną $domainName") {
+
+    <div class="page-header-block">
+        <div>
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                <a href="/domains/active" class="auth-link" style="font-size: 0.85rem;">← Wróć do listy domen</a>
+            </div>
+            <h1 class="page-title">
+                <span>⚙️</span>
+                <span>Zarządzanie: <span class="gradient-text">@domainName</span></span>
+            </h1>
+            <p class="page-subtitle">Wybierz sposób konfiguracji domeny, delegację DNS lub pobierz kod AuthInfo</p>
+        </div>
+        <div>
+            <button type="button" class="btn-dash btn-dash-outline" onclick="openAuthInfoModal('@domainName')">
+                🔑 Pobierz kod AuthInfo
+            </button>
+        </div>
+    </div>
+
+    <div style="max-width: 900px;">
+        <div class="choice-cards-grid">
+            
+            <a href="/domains/delegate?domainName=@domainName" class="choice-card">
+                <div class="choice-icon">
+                    <span>🗄️</span>
+                </div>
+                <h3 class="choice-title">Własne Serwery DNS</h3>
+                <p class="choice-desc">
+                    Skonfiguruj serwery DNS (np. <code>ns1.twojhosting.pl</code>, <code>ns2.twojhosting.pl</code>) otrzymane od Twojego dostawcy hostingu.
+                </p>
+                <div style="margin-top: 20px;">
+                    <span class="btn-dash btn-dash-primary btn-dash-sm">Ustaw Serwery DNS →</span>
+                </div>
+            </a>
+
+            <a href="/domains/forward?domainName=@domainName" class="choice-card">
+                <div class="choice-icon" style="background: rgba(112, 0, 255, 0.15); border-color: rgba(112, 0, 255, 0.3); color: #c084fc;">
+                    <span>🌐</span>
+                </div>
+                <h3 class="choice-title">Przekierowanie IP (Rekord A)</h3>
+                <p class="choice-desc">
+                    Skieruj ruch z domeny bezpośrednio na stały adres IPv4 Twojego serwera VPS, dedykowanego lub Cloud (np. <code>195.187.x.x</code>).
+                </p>
+                <div style="margin-top: 20px;">
+                    <span class="btn-dash btn-dash-outline btn-dash-sm" style="border-color: #c084fc; color: #c084fc;">Ustaw Adres IP →</span>
+                </div>
+            </a>
+
+        </div>
+
+        <div class="glass-panel" style="margin-top: 28px;">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span>ℹ️</span>
+                    <span>Wskazówki Dotyczące Propagacji DNS</span>
+                </div>
+            </div>
+            <div class="panel-body" style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">
+                <p style="margin-bottom: 8px;">
+                    • Zmiana serwerów DNS w rejestrze NASK rozgłaszana jest w ciągu <strong>15–60 minut</strong> na węzłach Anycast.
+                </p>
+                <p>
+                    • Aby domena działała prawidłowo, musisz zdefiniować co najmniej 2 niezależne serwery nazw (NS1 oraz NS2).
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- AuthInfo Modal -->
+    <div class="modal-backdrop" id="authInfoModalBackdrop" style="display: none; position: fixed; inset: 0; background: rgba(4, 8, 16, 0.85); backdrop-filter: blur(8px); z-index: 9999; justify-content: center; align-items: center; padding: 20px;">
+        <div class="glass-panel" style="max-width: 520px; width: 100%; background: #0c1220; border: 1px solid rgba(0, 242, 254, 0.3); box-shadow: 0 20px 60px rgba(0,0,0,0.6); padding: 32px; border-radius: var(--radius-md); position: relative;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 16px; margin-bottom: 20px;">
+                <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--primary-cyan); font-size: 1.15rem;">
+                    <span>🔑</span>
+                    <span>Kod AuthInfo Domeny</span>
+                </div>
+                <button type="button" class="btn-dash btn-dash-outline btn-dash-sm" onclick="closeAuthInfoModal()">✕</button>
+            </div>
+
+            <div id="authInfoModalContent">
+                <div style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 16px;">
+                    Domena: <strong id="authInfoDomainName" style="color: #fff; font-size: 1.1rem;">@domainName</strong>
+                </div>
+
+                <div style="background: rgba(0,0,0,0.5); border: 1px solid rgba(0, 242, 254, 0.4); border-radius: 8px; padding: 16px; margin-bottom: 20px; text-align: center;">
+                    <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 6px;">Twój Kod Autoryzacyjny (AuthInfo):</div>
+                    <div id="authInfoCodeDisplay" style="font-family: monospace; font-size: 1.4rem; font-weight: 700; color: #38bdf8; letter-spacing: 0.1em; word-break: break-all;">
+                        Ładowanie...
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+                    <button type="button" id="btnCopyAuthInfo" class="btn-dash btn-dash-primary btn-dash-block" onclick="copyAuthInfoToClipboard()">
+                        📋 Kopiuj kod do schowka
+                    </button>
+                </div>
+
+                <div style="font-size: 0.8rem; color: #94a3b8; line-height: 1.5; background: rgba(255,255,255,0.03); padding: 12px; border-radius: 6px;">
+                    💡 Kod AuthInfo jest poufnym hasłem autoryzującym transfer Twojej domeny. Nie udostępniaj go osobom nieuprawnionym.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentAuthInfoCode = '';
+
+        function openAuthInfoModal(domain) {
+            document.getElementById('authInfoDomainName').innerText = domain;
+            document.getElementById('authInfoCodeDisplay').innerText = 'Pobieranie kodu...';
+            document.getElementById('btnCopyAuthInfo').innerText = '📋 Kopiuj kod do schowka';
+            document.getElementById('authInfoModalBackdrop').style.display = 'flex';
+
+            fetch('/domains/authinfo?domain=' + encodeURIComponent(domain))
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success && data.authinfo) {
+                        currentAuthInfoCode = data.authinfo;
+                        document.getElementById('authInfoCodeDisplay').innerText = data.authinfo;
+                    } else {
+                        currentAuthInfoCode = '';
+                        document.getElementById('authInfoCodeDisplay').innerText = data.msg || 'Błąd pobierania kodu';
+                    }
+                })
+                .catch(err => {
+                    currentAuthInfoCode = '';
+                    document.getElementById('authInfoCodeDisplay').innerText = 'Błąd połączenia z serwerem';
+                });
+        }
+
+        function closeAuthInfoModal() {
+            document.getElementById('authInfoModalBackdrop').style.display = 'none';
+        }
+
+        function copyAuthInfoToClipboard() {
+            if (!currentAuthInfoCode || currentAuthInfoCode === 'Brak' || currentAuthInfoCode.includes('Błąd')) return;
+            navigator.clipboard.writeText(currentAuthInfoCode).then(() => {
+                const btn = document.getElementById('btnCopyAuthInfo');
+                btn.innerText = '✓ Skopiowano do schowka!';
+                setTimeout(() => {
+                    btn.innerText = '📋 Kopiuj kod do schowka';
+                }, 3000);
+            });
+        }
+
+        document.getElementById('authInfoModalBackdrop').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeAuthInfoModal();
+            }
+        });
+    </script>
+}

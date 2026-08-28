@@ -1,0 +1,72 @@
+@(errorMsg:Option[String])(implicit session: Session, messages: Messages)
+
+@views.html.pub.page.layout("Zaloguj się do Panelu Klienta", showSearchBar = false) {
+
+    <section class="auth-section">
+        <div class="container">
+            <div class="auth-container">
+                <div class="auth-card">
+                    <div class="auth-header">
+                        <div class="badge-v2" style="margin-bottom: 16px;">
+                            <span class="badge-dot"></span>
+                            Panel Klienta
+                        </div>
+                        <h1 class="auth-title">Witaj ponownie</h1>
+                        <p class="auth-subtitle">Zaloguj się, aby zarządzać swoimi domenami .PL i finansami</p>
+                    </div>
+
+                    @if(errorMsg.isDefined) {
+                        <div class="auth-alert">
+                            <span>⚠️</span>
+                            <span>@errorMsg.get</span>
+                        </div>
+                    }
+
+                    <form id="contact-form" name="contact-form" method="post" action="/account/login">
+                        
+                        <div class="auth-form-group">
+                            <label class="auth-label">@messages("www.public.createlogin.login")</label>
+                            <div class="auth-input-wrapper">
+                                <span class="auth-input-icon">✉️</span>
+                                <input type="email" name="login" class="auth-input" placeholder="twoj@@email.pl" required autocomplete="username">
+                            </div>
+                            <div id="login_error" class="validation-msg" style="display: none; margin-top: 8px;">
+                                @messages("www.public.createlogin.hint_username")
+                            </div>
+                        </div>
+
+                        <div class="auth-form-group">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <label class="auth-label" style="margin-bottom: 0;">@messages("www.public.createlogin.password")</label>
+                                <a href="/account/reset-password" class="auth-link" style="font-size: 0.8rem;">Nie pamiętasz hasła?</a>
+                            </div>
+                            <div class="auth-input-wrapper">
+                                <span class="auth-input-icon">🔒</span>
+                                <input type="password" name="password" class="auth-input" placeholder="••••••••" required autocomplete="current-password">
+                            </div>
+                            <div id="password_error" class="validation-msg" style="display: none; margin-top: 8px;">
+                                @messages("www.public.createlogin.hint_password")
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-v2 btn-primary-v2 btn-block btn-lg" id="action-login" style="margin-top: 28px;">
+                            <span>@messages("button_login") do panelu</span>
+                            <span>→</span>
+                        </button>
+
+                    </form>
+
+                    <div class="auth-footer">
+                        <span>Nie masz jeszcze konta?</span>
+                        <a href="/account/create" class="auth-link" style="margin-left: 6px;">Zarejestruj się bezpłatnie</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script type="text/javascript" src="/assets/js/forms.js"></script>
+    <script type="text/javascript">
+        $('#contact-form').form('#action-login');
+    </script>
+}(session, messages)

@@ -1,0 +1,248 @@
+@import pl.elasticname.protocol.User
+@import pl.elasticname.core.model.Price
+@import pl.elasticname.protocol.Domain
+@import pl.elasticname.core.money.PayPal
+
+@(domainName:String, contactID:Option[String], price:Option[Price], user:User, title:String, urlPaySaldo:String, cmdType: String, paypal:PayPal)(implicit request:Request[Map[String, Seq[String]]])
+
+@views.html.client.layout(title) {
+
+    <div class="page-header-block">
+        <div>
+            <h1 class="page-title">
+                <span>🛒</span>
+                <span>Koszyk Zamówienia</span>
+            </h1>
+            <p class="page-subtitle">Sfinalizuj zamówienie wybranej usługi domenowej</p>
+        </div>
+    </div>
+
+    <div class="dashboard-layout-grid">
+        <div class="dashboard-main-col">
+
+            <div class="glass-panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span>@title</span>
+                    </div>
+                </div>
+
+                <div class="panel-body">
+                    @if(price.isDefined) {
+                        <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 24px; margin-bottom: 24px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+                                <div>
+                                    <div style="font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em;">Wybrana domena</div>
+                                    <div class="domain-cell-name" style="font-size: 1.6rem; margin-top: 4px;">
+                                        @domainName
+                                    </div>
+                                </div>
+
+                                <div style="text-align: right;">
+                                    <div style="font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em;">Kwota do zapłaty</div>
+                                    <div style="font-size: 1.8rem; font-weight: 800; font-family: var(--font-heading); color: var(--primary-cyan); margin-top: 2px;">
+                                        @price.get.gross.formatted("%1.2f") zł <small style="font-size: 0.85rem; font-weight: normal; color: var(--text-muted);">brutto</small>
+                                    </div>
+                                    <div style="font-size: 0.8rem; color: var(--text-dim);">(@price.get.nett.formatted("%1.2f") zł netto)</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Payment Processing Alerts -->
+                        <div id="div_error_row" style="display: none; margin-bottom: 20px;">
+                            <div class="auth-alert" id="div_error_msg"></div>
+                        </div>
+
+                        <div class="payment-cancelled auth-alert hidden" style="display: none; margin-bottom: 20px;">
+                            <span>⚠️</span>
+                            <div>
+                                <strong>Transakcja anulowana</strong>
+                                <p style="font-size: 0.85rem; margin-top: 2px;">Płatność została anulowana przez użytkownika.</p>
+                            </div>
+                        </div>
+
+                        <div class="payment-error auth-alert hidden" style="display: none; margin-bottom: 20px;">
+                            <span>❌</span>
+                            <div>
+                                <strong>Błąd przetwarzania płatności</strong>
+                                <p id="paymentErrorText" style="font-size: 0.85rem; margin-top: 2px;">Wystąpił problem podczas realizacji transakcji.</p>
+                            </div>
+                        </div>
+
+                        <div class="payment-in-progress auth-alert auth-alert-success hidden" style="display: none; margin-bottom: 20px;">
+                            <span>⏳</span>
+                            <div>
+                                <strong>Trwa przetwarzanie płatności...</strong>
+                                <p style="font-size: 0.85rem; margin-top: 2px;">Prosimy nie zamykać tego okna przeglądarki.</p>
+                            </div>
+                        </div>
+
+                        <!-- Payment Method Action Block -->
+                        <div style="margin-top: 28px;">
+                            @if(user.balance >= price.get.nett) {
+                                <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: var(--radius-md); padding: 20px; text-align: center;">
+                                    <div style="color: #10b981; font-weight: 700; font-size: 1.1rem; margin-bottom: 4px;">✓ Masz wystarczające środki na saldzie!</div>
+                                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 16px;">
+                                        Twoje saldo: <strong>@{(user.balance * 1.23).formatted("%1.2f")} zł brutto</strong> (wymagane: @price.get.gross.formatted("%1.2f") zł)
+                                    </p>
+                                    
+                                    <a href="@urlPaySaldo?domainName=@domainName&contactID=@{contactID.getOrElse("")}" data-domain="@domainName" class="btn-dash btn-dash-primary btn-dash-lg api-button" style="padding: 14px 32px; font-size: 1.05rem;">
+                                        ⚡ Zapłać z Salda (@price.get.gross.formatted("%1.2f") zł)
+                                    </a>
+                                </div>
+                            } else {
+                                <div>
+                                    <div style="font-size: 0.95rem; font-weight: 600; color: var(--text-main); margin-bottom: 14px;">
+                                        Wybierz bezpieczną metodę płatności natychmiastowej:
+                                    </div>
+                                    
+                                    <div id="paypal_button" href="@urlPaySaldo?domainName=@domainName&contactID=@{contactID.getOrElse("")}" data-domain="@domainName" style="max-width: 480px;"></div>
+                                </div>
+                            }
+                        </div>
+                    } else {
+                        <div class="empty-state">
+                            <div class="empty-state-icon">🛒</div>
+                            <h2 class="empty-state-title">Twój koszyk jest pusty</h2>
+                            <p class="empty-state-desc">Nie wybrano żadnej domeny do rejestracji lub odnowienia.</p>
+                            <a href="/" class="btn-dash btn-dash-primary">Wyszukaj domenę</a>
+                        </div>
+                    }
+                </div>
+            </div>
+
+        </div>
+
+        <div class="dashboard-side-col">
+            @views.html.client._sidebar.saldo(user)
+            @views.html.client._sidebar.directpayment(domainName, price)
+        </div>
+    </div>
+
+    <script src="https://www.paypal.com/sdk/js?client-id=@paypal.clientId&currency=@paypal.currency&disable-funding=card"></script>
+    <script type="text/javascript" src="/assets/js/jquery.js"></script>
+    <script type="text/javascript">
+        $('a.api-button').click(function (event) {
+            event.preventDefault();
+            var button = $(this);
+            button.text('Przetwarzanie w NASK...').css('pointer-events', 'none').css('opacity', '0.7');
+
+            var domainName = $(this).attr('data-domain');
+            var actionUrl = $(this).attr('href');
+
+            $.ajax({
+                url: actionUrl,
+                type: 'get',
+                dataType: 'json',
+                success: function (command) {
+                    if (command.success === true) {
+                        if (actionUrl.indexOf('renew') > 0) location.href = '/domains/manage?domainName=' + domainName;
+                        else location.href = '/domains/forward?domainName=' + domainName;
+                    } else {
+                        button.text('Zapłać z Salda').css('pointer-events', '').css('opacity', '1');
+                        if (command.msg !== undefined) {
+                            $('#div_error_msg').html(command.msg);
+                        } else {
+                            $('#div_error_msg').html('Wystąpił nieoczekiwany błąd podczas komunikacji z rejestrem.');
+                        }
+                        $('#div_error_row').fadeIn();
+                    }
+                },
+                error: function () {
+                    button.text('Zapłać z Salda').css('pointer-events', '').css('opacity', '1');
+                    $('#div_error_msg').html('Błąd połączenia sieciowego. Spróbuj ponownie.');
+                    $('#div_error_row').fadeIn();
+                }
+            });
+        });
+
+        if (typeof paypal !== 'undefined' && $('#paypal_button').length > 0) {
+            paypal.Buttons({
+                createOrder: function(data, actions) {
+                    $('#paypal_button').hide();
+                    $('.payment-in-progress').show().removeClass('hidden');
+                    $('.payment-cancelled').hide().addClass('hidden');
+                    $('.payment-error').hide().addClass('hidden');
+
+                    return actions.order.create({
+                        intent: 'CAPTURE',
+                        purchase_units: [{
+                            amount: {
+                                value: '@price.map(_.gross).getOrElse(0.0)',
+                                currency_code: 'PLN'
+                            }
+                        }],
+                        application_context: {
+                            locale: 'pl-PL',
+                            shipping_preference: 'NO_SHIPPING'
+                        }
+                    });
+                },
+                onApprove: function (data, actions) {
+                    return actions.order.capture().then(function(details) {
+                        var paypalButton = $('#paypal_button');
+                        var domainName = paypalButton.attr('data-domain');
+                        var domainActionUrl = paypalButton.attr('href');
+
+                        if (details.status === 'COMPLETED') {
+                            $.ajax({
+                                url: '/payment/status',
+                                type: 'post',
+                                dataType: 'json',
+                                data: {
+                                    orderId: details.id,
+                                    contactID: '@{contactID.getOrElse("")}',
+                                    domainName: domainName,
+                                    purchaseUrl: domainActionUrl
+                                },
+                                success: function (transaction) {
+                                    if (transaction.success) {
+                                        $.ajax({
+                                            url: transaction.redirect,
+                                            type: 'get',
+                                            dataType: 'json',
+                                            success: function (command) {
+                                                if (command.success === true) {
+                                                    if (transaction.redirect.indexOf('renew') > 0) location.href = '/domains/manage?domainName=' + domainName;
+                                                    else location.href = '/domains/forward?domainName=' + domainName;
+                                                } else {
+                                                    $('#paymentErrorText').html(transaction.msg || command.msg || 'Błąd rejestracji domeny');
+                                                    $('#paypal_button').hide();
+                                                    $('.payment-in-progress').hide();
+                                                    $('.payment-error').show().removeClass('hidden');
+                                                }
+                                            },
+                                            error: function () {
+                                                $('#paypal_button').hide();
+                                                $('.payment-in-progress').hide();
+                                                $('.payment-error').show().removeClass('hidden');
+                                            }
+                                        });
+                                    } else {
+                                        $('#paymentErrorText').html(transaction.msg || 'Błąd autoryzacji');
+                                        $('#paypal_button').hide();
+                                        $('.payment-in-progress').hide();
+                                        $('.payment-error').show().removeClass('hidden');
+                                    }
+                                },
+                                error: function () {
+                                    $('#paypal_button').hide();
+                                    $('.payment-in-progress').hide();
+                                    $('.payment-error').show().removeClass('hidden');
+                                }
+                            });
+                        }
+                    });
+                },
+                onCancel: function (data, actions) {
+                    $('#paypal_button').show();
+                    $('.payment-in-progress').hide();
+                    $('.payment-cancelled').show().removeClass('hidden');
+                    $('.payment-error').hide();
+
+                    setTimeout(function () { $('.payment-cancelled').fadeOut(); }, 10000);
+                }
+            }).render('#paypal_button');
+        }
+    </script>
+}

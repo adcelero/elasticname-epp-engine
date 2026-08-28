@@ -1,0 +1,223 @@
+@import pl.elasticname.protocol.Domain
+@import java.sql.Timestamp
+
+@(domainsActive:List[Domain], domainsExpiring:List[Domain], pageNr: Int)(implicit request:Request[Map[String, Seq[String]]])
+
+@totalPages = @{
+    Math.ceil(domainsActive.size / 9.0).toInt max 1
+}
+
+@views.html.client.layout("Aktywne Domeny") {
+
+    <div class="page-header-block">
+        <div>
+            <h1 class="page-title">
+                <span>🌐</span>
+                <span>Aktywne Domeny</span>
+            </h1>
+            <p class="page-subtitle">Zarządzaj delegacją DNS, przekierowaniami, pobieraj kody AuthInfo i odnawiaj domeny</p>
+        </div>
+        <div>
+            <a href="/" class="btn-dash btn-dash-primary">
+                <span>+ Rejestruj nową domenę</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="dashboard-layout-grid">
+        <div class="dashboard-main-col">
+
+            @if(domainsActive.nonEmpty) {
+                <div class="glass-panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span>Lista Zarejestrowanych Domen</span>
+                        </div>
+                        <span class="badge-pill badge-neutral">
+                            Łącznie: @domainsActive.size
+                        </span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="client-table">
+                            <thead>
+                                <tr>
+                                    <th>Nazwa Domeny</th>
+                                    <th>Data Wygaśnięcia</th>
+                                    <th>Status</th>
+                                    <th style="text-align: right;">Dostępne Akcje</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for(domain <- domainsActive.slice((pageNr - 1) * 9, (pageNr - 1) * 9 + 9)) {
+                                    <tr>
+                                        <td>
+                                            <div class="domain-cell-name">
+                                                <span>@domain.name</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div style="font-weight: 500; color: var(--text-main);">
+                                                @Timestamp.valueOf(domain.dateExpire.get.toLocalDateTime).format("dd.MM.yyyy HH:mm")
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge-pill badge-active">
+                                                <span class="badge-pill-dot"></span> Aktywna
+                                            </span>
+                                        </td>
+                                        <td style="text-align: right;">
+                                            <div style="display: inline-flex; align-items: center; gap: 8px;">
+                                                <button type="button" class="btn-dash btn-dash-outline btn-dash-sm" onclick="openAuthInfoModal('@domain.name')" title="Pobierz kod AuthInfo">
+                                                    🔑 AuthInfo
+                                                </button>
+                                                <a href="/domains/manage?domainName=@domain.name" class="btn-dash btn-dash-outline btn-dash-sm">
+                                                    ⚙️ Zarządzaj
+                                                </a>
+                                                <form method="post" action="/basket/renew-domain" style="display: inline;">
+                                                    <input type="hidden" name="domain_name" value="@domain.name">
+                                                    <button type="submit" class="btn-dash btn-dash-primary btn-dash-sm">
+                                                        Przedłuż
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="pagination-wrap">
+                        <div class="pagination-info">
+                            Wyświetlono @{((pageNr - 1) * 9 + 1) min domainsActive.size}–@{((pageNr - 1) * 9 + 9) min domainsActive.size} z @domainsActive.size domen
+                        </div>
+
+                        <ul class="pagination-list">
+                            @if(pageNr > 1) {
+                                <li>
+                                    <a href="/domains/active?page=@{pageNr - 1}" class="pagination-btn">‹ Poprzednia</a>
+                                </li>
+                            }
+
+                            @for(p <- (pageNr - 2) to (pageNr + 2)) {
+                                @if(p >= 1 && p <= totalPages) {
+                                    <li>
+                                        <a href="/domains/active?page=@p" class="pagination-btn @if(p == pageNr){active}">@p</a>
+                                    </li>
+                                }
+                            }
+
+                            @if(pageNr < totalPages) {
+                                <li>
+                                    <a href="/domains/active?page=@{pageNr + 1}" class="pagination-btn">Następna ›</a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            } else {
+                <div class="glass-panel">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🌐</div>
+                        <h2 class="empty-state-title">Brak aktywnych domen</h2>
+                        <p class="empty-state-desc">Nie masz jeszcze domen w swoim portfelu. Wyszukaj i zarejestruj domenę w kilka sekund.</p>
+                        <a href="/" class="btn-dash btn-dash-primary btn-dash-lg">
+                            <span>🔍 Wyszukaj domenę</span>
+                        </a>
+                    </div>
+                </div>
+            }
+
+        </div>
+
+        <div class="dashboard-side-col">
+            @views.html.client._sidebar.domains(domainsActive.size, domainsExpiring)
+        </div>
+    </div>
+
+    <!-- AuthInfo Modal -->
+    <div class="modal-backdrop" id="authInfoModalBackdrop" style="display: none; position: fixed; inset: 0; background: rgba(4, 8, 16, 0.85); backdrop-filter: blur(8px); z-index: 9999; justify-content: center; align-items: center; padding: 20px;">
+        <div class="glass-panel" style="max-width: 520px; width: 100%; background: #0c1220; border: 1px solid rgba(0, 242, 254, 0.3); box-shadow: 0 20px 60px rgba(0,0,0,0.6); padding: 32px; border-radius: var(--radius-md); position: relative;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 16px; margin-bottom: 20px;">
+                <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--primary-cyan); font-size: 1.15rem;">
+                    <span>🔑</span>
+                    <span>Kod AuthInfo Domeny</span>
+                </div>
+                <button type="button" class="btn-dash btn-dash-outline btn-dash-sm" onclick="closeAuthInfoModal()">✕</button>
+            </div>
+
+            <div id="authInfoModalContent">
+                <div style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 16px;">
+                    Domena: <strong id="authInfoDomainName" style="color: #fff; font-size: 1.1rem;"></strong>
+                </div>
+
+                <div style="background: rgba(0,0,0,0.5); border: 1px solid rgba(0, 242, 254, 0.4); border-radius: 8px; padding: 16px; margin-bottom: 20px; text-align: center;">
+                    <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 6px;">Twój Kod Autoryzacyjny (AuthInfo):</div>
+                    <div id="authInfoCodeDisplay" style="font-family: monospace; font-size: 1.4rem; font-weight: 700; color: #38bdf8; letter-spacing: 0.1em; word-break: break-all;">
+                        Ładowanie...
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+                    <button type="button" id="btnCopyAuthInfo" class="btn-dash btn-dash-primary btn-dash-block" onclick="copyAuthInfoToClipboard()">
+                        📋 Kopiuj kod do schowka
+                    </button>
+                </div>
+
+                <div style="font-size: 0.8rem; color: #94a3b8; line-height: 1.5; background: rgba(255,255,255,0.03); padding: 12px; border-radius: 6px;">
+                    💡 Kod AuthInfo jest poufnym hasłem autoryzującym transfer Twojej domeny. Nie udostępniaj go osobom nieuprawnionym.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentAuthInfoCode = '';
+
+        function openAuthInfoModal(domain) {
+            document.getElementById('authInfoDomainName').innerText = domain;
+            document.getElementById('authInfoCodeDisplay').innerText = 'Pobieranie kodu...';
+            document.getElementById('btnCopyAuthInfo').innerText = '📋 Kopiuj kod do schowka';
+            document.getElementById('authInfoModalBackdrop').style.display = 'flex';
+
+            fetch('/domains/authinfo?domain=' + encodeURIComponent(domain))
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success && data.authinfo) {
+                        currentAuthInfoCode = data.authinfo;
+                        document.getElementById('authInfoCodeDisplay').innerText = data.authinfo;
+                    } else {
+                        currentAuthInfoCode = '';
+                        document.getElementById('authInfoCodeDisplay').innerText = data.msg || 'Błąd pobierania kodu';
+                    }
+                })
+                .catch(err => {
+                    currentAuthInfoCode = '';
+                    document.getElementById('authInfoCodeDisplay').innerText = 'Błąd połączenia z serwerem';
+                });
+        }
+
+        function closeAuthInfoModal() {
+            document.getElementById('authInfoModalBackdrop').style.display = 'none';
+        }
+
+        function copyAuthInfoToClipboard() {
+            if (!currentAuthInfoCode || currentAuthInfoCode === 'Brak' || currentAuthInfoCode.includes('Błąd')) return;
+            navigator.clipboard.writeText(currentAuthInfoCode).then(() => {
+                const btn = document.getElementById('btnCopyAuthInfo');
+                btn.innerText = '✓ Skopiowano do schowka!';
+                setTimeout(() => {
+                    btn.innerText = '📋 Kopiuj kod do schowka';
+                }, 3000);
+            });
+        }
+
+        document.getElementById('authInfoModalBackdrop').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeAuthInfoModal();
+            }
+        });
+    </script>
+}

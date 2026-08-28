@@ -1,0 +1,180 @@
+@()(implicit session: Session, messages: Messages)
+
+@views.html.pub.page.layout("Załóż Nowe Konto", showSearchBar = false) {
+
+    <section class="auth-section">
+        <div class="container">
+            <div class="auth-container-wide">
+                <div class="auth-card">
+                    <div class="auth-header">
+                        <div class="badge-v2" style="margin-bottom: 16px;">
+                            <span class="badge-dot"></span>
+                            Rejestracja w Adcelero.pl
+                        </div>
+                        <h1 class="auth-title">Utwórz bezpłatne konto</h1>
+                        <p class="auth-subtitle">Zyskaj natychmiastowy dostęp do rejestracji i najtańszych odnowień domen w Polsce</p>
+                    </div>
+
+                    <form id="contact-form" name="contact-form" method="post" action="/account/create">
+                        
+                        <div class="auth-form-row">
+                            <div class="auth-form-group">
+                                <label class="auth-label">Imię i Nazwisko <span style="color: var(--primary-cyan);">*</span></label>
+                                <div class="auth-input-wrapper">
+                                    <span class="auth-input-icon">👤</span>
+                                    <input type="text" name="name" class="auth-input" placeholder="np. Jan Kowalski" required>
+                                </div>
+                                <div id="name_error" class="validation-msg" style="display: none; margin-top: 6px;">
+                                    @messages("www.public.create.name_hint")
+                                </div>
+                            </div>
+
+                            <div class="auth-form-group">
+                                <label class="auth-label">@messages("www.public.create.company_name") <span style="color: var(--text-dim);">(opcjonalnie)</span></label>
+                                <div class="auth-input-wrapper">
+                                    <span class="auth-input-icon">🏢</span>
+                                    <input type="text" name="company" class="auth-input" placeholder="np. Moja Firma Sp. z o.o.">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="auth-form-group">
+                            <label class="auth-label">@messages("www.public.create.street") <span style="color: var(--primary-cyan);">*</span></label>
+                            <div class="auth-input-wrapper">
+                                <span class="auth-input-icon">📍</span>
+                                <input type="text" name="street" class="auth-input" placeholder="np. ul. Marszałkowska 10/12" required>
+                            </div>
+                            <div id="street_error" class="validation-msg" style="display: none; margin-top: 6px;">
+                                @messages("www.public.create.hint_street")
+                            </div>
+                        </div>
+
+                        <div class="auth-form-row">
+                            <div class="auth-form-group">
+                                <label class="auth-label">@messages("www.public.create.postcode") <span style="color: var(--primary-cyan);">*</span></label>
+                                <div class="auth-input-wrapper">
+                                    <span class="auth-input-icon">📮</span>
+                                    <input type="text" name="post_code" class="auth-input" placeholder="00-001" required>
+                                </div>
+                                <div id="post_code_error" class="validation-msg" style="display: none; margin-top: 6px;">
+                                    @messages("www.public.create.hint_postcode")
+                                </div>
+                            </div>
+
+                            <div class="auth-form-group">
+                                <label class="auth-label">@messages("www.public.create.city") <span style="color: var(--primary-cyan);">*</span></label>
+                                <div class="auth-input-wrapper">
+                                    <span class="auth-input-icon">🏙️</span>
+                                    <input type="text" name="city" class="auth-input" placeholder="Warszawa" required>
+                                </div>
+                                <div id="city_error" class="validation-msg" style="display: none; margin-top: 6px;">
+                                    @messages("www.public.create.hint_city")
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="auth-form-row">
+                            <div class="auth-form-group">
+                                <label class="auth-label">@messages("www.public.create.email") (Login) <span style="color: var(--primary-cyan);">*</span></label>
+                                <div class="auth-input-wrapper">
+                                    <span class="auth-input-icon">✉️</span>
+                                    <input type="email" name="email" class="auth-input" placeholder="jan@@kowalski.pl" required autocomplete="username">
+                                </div>
+                                <div id="email_error" class="validation-msg" style="display: none; margin-top: 6px;">
+                                    @messages("www.public.create.hint_email")
+                                </div>
+                            </div>
+
+                            <div class="auth-form-group">
+                                <label class="auth-label">Numer Telefonu <span style="color: var(--primary-cyan);">*</span></label>
+                                <div class="auth-input-wrapper">
+                                    <span class="auth-input-icon">📞</span>
+                                    <input type="text" name="telefon" data-prepend="+48." class="auth-input" placeholder="+48.600100200" required>
+                                </div>
+                                <div id="telefon_error" class="validation-msg" style="display: none; margin-top: 6px;">
+                                    @messages("www.public.create.telefon")
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="auth-form-row">
+                            <div class="auth-form-group">
+                                <label class="auth-label">@messages("www.public.create.password") <span style="color: var(--primary-cyan);">*</span></label>
+                                <div class="auth-input-wrapper">
+                                    <span class="auth-input-icon">🔒</span>
+                                    <input type="password" name="password" minlength="8" class="auth-input" placeholder="Min. 8 znaków" required autocomplete="new-password">
+                                </div>
+                                <div id="password_error" class="validation-msg" style="display: none; margin-top: 6px;">
+                                    @messages("www.public.create.hint_password")
+                                </div>
+                                <div id="password_tooshorterror" class="validation-msg" style="display: none; margin-top: 6px;">
+                                    @messages("www.public.create.hint_password_too_short")
+                                </div>
+                            </div>
+
+                            <div class="auth-form-group">
+                                <label class="auth-label">@messages("www.public.create.password2") <span style="color: var(--primary-cyan);">*</span></label>
+                                <div class="auth-input-wrapper">
+                                    <span class="auth-input-icon">🔐</span>
+                                    <input type="password" name="password2" minlength="8" class="auth-input" placeholder="Powtórz hasło" required autocomplete="new-password">
+                                </div>
+                                <div id="password2_error" class="validation-msg" style="display: none; margin-top: 6px;">
+                                    @messages("www.public.create.hint_password_once_again")
+                                </div>
+                                <div id="password2_tooshorterror" class="validation-msg" style="display: none; margin-top: 6px;">
+                                    @messages("www.public.create.hint_password_too_short")
+                                </div>
+                                <div id="password_mismatcherror" class="validation-msg" style="display: none; margin-top: 6px;">
+                                    @messages("www.public.create.hint_password_dont_match")
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="auth-form-group" style="margin-top: 10px; margin-bottom: 24px;">
+                            <label class="auth-checkbox-label">
+                                <input type="checkbox" name="gdpr_confirm" class="auth-checkbox" required>
+                                <span>
+                                    @messages("www.public.create.rodo_text") oraz akceptuję <a href="/terms-of-use" target="_blank" class="auth-link">Regulamin świadczenia usług</a>.
+                                </span>
+                            </label>
+                            <div id="gdpr_confirm_error" class="validation-msg" style="display: none; margin-top: 6px;">
+                                @messages("www.public.create.rodo_hint")
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-v2 btn-primary-v2 btn-block btn-lg" id="action-create">
+                            <span>@messages("www.public.create.button_create")</span>
+                            <span>→</span>
+                        </button>
+
+                    </form>
+
+                    <div class="auth-footer">
+                        <span>Posiadasz już konto?</span>
+                        <a href="/account/login" class="auth-link" style="margin-left: 6px;">Zaloguj się</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script type="text/javascript" src="/assets/js/forms.js"></script>
+    <script type="text/javascript">
+        function passwordConfirm() {
+            var pass1 = $("input[name='password']").val();
+            var pass2 = $("input[name='password2']").val();
+
+            if (pass1 != '' && pass2 != '' && pass1 != pass2) {
+                $('#password_mismatcherror').fadeIn('slow');
+                setTimeout(function () {
+                    $('#password_mismatcherror').fadeOut('slow');
+                }, 5000);
+            }
+        }
+
+        $("input[name='password']").change(passwordConfirm);
+        $("input[name='password2']").change(passwordConfirm);
+
+        $('#contact-form').form('#action-create');
+    </script>
+}(session, messages)

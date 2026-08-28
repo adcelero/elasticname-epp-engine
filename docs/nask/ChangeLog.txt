@@ -1,0 +1,583 @@
+﻿The Registry system changelog - 02.10.2024
+
+This document lists the changes made to each version of the Registry system,
+that are vital for the clients of the system.
+
+Valid  XML schemas:   
+	epp-2.1.xsd (Release 2)
+	extepp-2.1.xsd
+	eppcom-2.1.xsd (Release 2)
+	domain-2.1.xsd (Release 2)
+	extdom-2.1.xsd (Release 3)
+	contact-2.1.xsd (Release 4)
+	extcon-2.1.xsd (Release 3)
+	host-2.1.xsd (Release 2)
+	future-2.1.xsd
+	extfut-2.1.xsd (Release 2)
+	extreport-2.1.xsd
+	secDNS-2.1.xsd
+	nask-whois-1.0.xsd
+
+
+Registry  12.1.2 (deployed on 02.10.2024)
+----------------------------------------
+Changes: -
+
+Registry  12.1.1 (deployed on 05.06.2024)
+----------------------------------------
+Changes: 
+	- new element <extcon:verificationConfirmation> added to commands: <contact:create>, <contact:update>, <contact:info>  
+	- new poll message: DOMAIN_DELEGATION_ON_HOLD
+	- new reason code: 8065
+	- new schemas:
+			* extdom-2.1.xsd (Release 3 added element for domain delegation on hold notification)
+			* extcon-2.1.xsd (Release 3 added verification confirmation elements for voice and email)
+	- changed the cookie name from JSESSIONID to SESSIONID
+
+Registry  12.0.9 (deployed on 06.12.2023)
+----------------------------------------
+Changes: -
+
+
+Registry  12.0.4 (deployed on 20.09.2023)
+----------------------------------------
+Changes: 
+	- updated description of the reason code 9116 
+
+
+Registry  11.0 (roll back to an earlier version, deployed on 26.04.2023)
+----------------------------------------
+Changes: - 
+
+
+Registry  12.0 (deployed on 08.02.2023)
+----------------------------------------
+Changes: 
+	- updated description of the reason code 9116 
+
+
+Registry  11.0 (deployed on 19.10.2022)
+----------------------------------------
+Changes: - 
+
+
+Registry  10.1.1 (deployed on 06.07.2022)
+----------------------------------------
+Changes: - 
+
+
+Registry  10.1.0 (deployed on 16.03.2022)
+----------------------------------------
+Changes:
+	- changed admissible number of <contact:postalInfo> elements for the commands: <contact:create>, <contact:update>.
+	- new schema:
+			* contact-2.1.xsd (Release 4 changed value of maxOccurs for postalInfo)
+
+
+Registry  10.0 (deployed on 15.12.2021)
+----------------------------------------
+Changes: - 
+
+
+Registry  9.1 (deployed on 30.06.2021)
+----------------------------------------
+Changes:
+	- validation change of <domain:update>, <host:update> and <contact:update>: 
+			* additional validation of the status description element: <domain:status>, <contact:status>, <host:status>,
+			* change of admissible values of element "lang", 
+	- validation change of <login>
+			* change of the minimum password length of <newPW> element
+	- new reason codes: 13002, 13003
+	- new schemas:
+			* eppcom-2.1.xsd (Release 2 added statusMessageType, statusLangType elements)
+			* domain-2.1.xsd (Release 2 changed restrictions for status lang and description)
+			* contact-2.1.xsd (Release 3 changed restrictions for status lang and description)
+			* host-2.1.xsd (Release 2 changed restrictions for status lang and description)
+
+
+Registry  9.0 (deployed on 03.03.2021)
+----------------------------------------
+Changes: - 
+
+		
+Registry  8.0 (deployed on 05.08.2020)
+----------------------------------------
+Changes:
+	- strict command validation:
+			* new reason code: 13001 - xsd error - error's details
+	- change of the XML schema's version from 2.0 to 2.1
+	- changed admissible values of the <contact:update> and <login> command elements.
+
+
+Registry 7.0 (deployed on 27.11.2019)
+----------------------------------------
+Changes: - 
+
+
+Registry 6.3.4 (deployed on 11.09.2019)
+----------------------------------------
+Changes: - 
+
+
+Registry 6.2.1 (deployed on 09.01.2019)
+----------------------------------------
+Changes:
+	- added support for the <extcon:individual> element modification
+	- removed the <extcon:consentForPublishing> element
+
+
+Registry 6.1.19 (deployed on 23.05.2018)
+----------------------------------------
+Changes:
+	- changing contact objects policy:
+		* added new automatic tasks that delete contact objects,
+		* added new poll message CONTACTS_DELETED,
+		* added new parameter CONTACT_DELETED.AFTER_DAYS,
+		* changing the meaning of the <extcon:consentForPublishing> element,
+		* removing information on technical contacts
+	- removing the <extdom:reason> element
+	- changing the Whois datebase policy
+
+
+Registry 6.0.12 (deployed on 31.01.2018)
+-----------------------------------------
+Changes: - 
+
+
+Registry 6.0.10 (deployed on 23.08.2017)
+-----------------------------------------
+Changes: - 
+
+
+Registry 6.0.8 (deployed on 21.08.2017)
+-----------------------------------------
+Changes: - 
+
+
+Registry 5.5 (deployed on 07.12.2016)
+-----------------------------------------
+Changes:
+	- change of the processing of <extreport:*> commands (applied both in asynchronous and synchronous mode)
+
+
+Registry 5.4.6 (deployed on 08.06.2016)
+-----------------------------------------
+Changes:
+	- validation change of <contact:update>:
+			* <contact:org> element can be empty,
+	- validation change of <host:create> and <host:update>:
+			* new parameters: BLACKLIST_IPV4, BLACKLIST_IPV6,
+			* new reason code 7039,
+	- validation change of <domain:create> and <domain:update>:
+			* change of admissible values of elements: <secDNS:alg>, <secDNS:digestType> and <secDNS:digest>, 
+	- restoration of the <msgQ> element removed, in Registry 5.4 version, from the response to the <poll> command with attribute op=”ack”
+
+
+Registry 5.4 (deployed on 04.11.2015)
+-----------------------------------------
+Changes:
+	- new reason codes: 4042, 4043, 7037, 7038, 8053, 8054, 8055, 8056, 8057, 8058, 8059, 8060, 8061, 8062, 8063, 9119, 9120
+	- unification of reason codes for the EPP commands for host, contact, future and domain objects,
+	- validation change of <contact:create> and <contact:update>:
+			* <contact:pc> and <contact:street> elements are required for <contact:addr>, <contact:org>, <contact:pc>, <contact.street>,
+			* <contact:sp> and <contact:email> elements cannot be empty, 
+			* correction of validation of the maximal length of elements <contact:org> and <contact:street>
+	- validation change of <contact:create>:
+			* <contact:voice> and <contact:fax> elements cannot be empty
+	- validation change of <contact:check>
+			* added validation for <contact:id> element
+	- validation change of <host:create> and <host:update>
+			* unification of validation of <host:addr> 
+
+
+Registry 5.3 (deployed on 04.02.2015)
+-----------------------------------------
+Changes: - 
+
+
+Registry 5.2 (deployed on 26.11.2014)
+-----------------------------------------
+Changes: - 
+
+
+Registry 5.1 (deployed on 18.06.2014)
+-----------------------------------------
+Changes: 
+	- added support for the .gov.pl zone
+
+
+Registry 5.0 (deployed on 17.05.2014)
+-----------------------------------------
+Changes: - 
+
+
+Registry 4.7.2 (deployed on 05.03.2014)
+-----------------------------------------
+Changes:
+	- 	correction of the namespace of <domain:info> response with nonexistent domain name
+	- 	host lists contained in EPP responses are arranged in alphabetical order 
+
+
+Registry 4.7.1 (deployed on 18.09.2013)
+-----------------------------------------
+Changes:
+	- 	support for schema files version 2.0
+
+
+Registry 4.7.0 (deployed on 19.06.2013)
+-----------------------------------------
+Changes: - 
+
+
+Registry 4.6.1 (deployed on 09.01.2013)
+-----------------------------------------
+Changes: - 
+
+
+Registry 4.6.0 (deployed on 17.10.2012)
+-----------------------------------------
+Changes:
+	- 	<contact:create>, <contact:update> lenght of <contact:voice x="..."> validation fixed
+
+
+Registry 4.5.12 (deployed on 08.08.2012)
+-----------------------------------------
+Changes: - 
+
+
+Registry 4.5.11 (deployed on 18.04.2012)
+-----------------------------------------
+Changes: - 
+
+
+Registry 4.5.10 (deployed on 16.11.2011)
+-----------------------------------------
+Changes:
+	- 	<renewToDate> extension added for <domain:renew> command
+	- 	change validation for <domain:renew>
+			new reason code 9115 - Date from the current billing period
+	- 	change validation for <domain:renew>
+			new reason code 9116 - Date out of range 365 days
+	- 	change validation for <domain:renew>
+			new reason code 9117 - Wrong renew to date value
+	- 	change validation for <domain:renew>
+			new reason code 9118 - RenewToDate parameter value too small - period 
+			element is required
+	- 	add XML format for WhoIs response
+
+
+Registry 4.5.9 (deployed on 07.09.2011)
+-----------------------------------------
+Changes: - 
+
+
+Registry 4.5.8 (deployed on 25.05.2011)
+-----------------------------------------
+Changes:
+	- 	future didn't expire only is in pending when domain is in BLOCKED or DELETE_BLOCKED
+	- 	change validation for <future:renew>
+			new reason code 4038 - Future in pending state - renewal forbidden
+	- 	change validation for <future:update>
+			new reason code 4039 - Future in pending state - update forbidden
+	- 	change validation for <future:transfer>
+			new reason code 4040 - Future in pending state - transfer forbidden
+	- 	change validation for <future:delete>
+			new reason code 4041 - Future in pending state - delete forbidden
+	- 	<extreport:domain>, <extreport:contact>, <extreport:host>, <extreport:future> 
+			return results for definite moment
+
+
+Registry 4.5.7.9 (deployed on 23.03.2011)
+-----------------------------------------
+Changes: - 
+
+
+Registry 4.4.1.1 (deployed on 12.01.2011)
+-----------------------------------------
+Changes:
+	- 	added <future:renew> command 
+
+
+Registry 4.3.20 (deployed on 24.11.2010)
+-----------------------------------------
+Changes: - 
+
+
+Registry 4.3.18 (deployed on 27.10.2010)
+-----------------------------------------
+Changes: - 
+
+
+Registry 4.3.17 (deployed on 20.10.2010)
+-----------------------------------------
+Changes:
+	- changes in DNSSEC according to RFC-5910
+
+
+Registry 4.3.11.2 (deployed on 06.10.2010)
+-------------------------------------------
+Changes: - 
+
+
+Registry 4.3.8 (deployed on 04.08.2010)
+-----------------------------------------
+Changes:
+	- 	added mail notification when future registrant was changed
+
+
+Registry 4.3.5 (deployed on 12.05.2010)
+-----------------------------------------
+Changes:
+	- 	added <future:delete>
+	- 	added search by domain statuses to <extreport:domain>
+
+
+Registry 4.2.6	(deployed on 19.03.2010)
+-----------------------------------------
+Changes: - 
+
+
+Registry 4.2.5	(deployed on 08.02.2010)
+-----------------------------------------
+Changes: - 
+
+
+Registry 4.2.4	(deployed on 03.12.2009)
+-----------------------------------------
+Changes: -
+
+
+Registry 4.2.3	(deployed on 01.12.2009)
+-----------------------------------------
+Changes:
+	- 	added new <poll> messages (refer to the NASK-EPP documentation)
+	- 	added new <reactivate> extension element for EPP <domain:renew> (refer to the NASK-EPP documentation)
+	- 	PayPal integration
+
+
+Registry 4.0.11 (deployed on 27.10.2009)
+-----------------------------------------
+Changes:
+	- 	improved application performance
+
+
+Registry 4.0.10 (deployed on 16.10.2009)
+-----------------------------------------
+Changes: -
+
+
+Registry 4.0.9 (deployed on 09.10.2009)
+-----------------------------------------
+Changes: -
+
+
+Registry 4.0.8 (deployed on 06.10.2009)
+-----------------------------------------
+Changes: -
+
+
+Registry 4.0.7 (deployed on 28.07.2009)
+-----------------------------------------
+Changes:
+	- prepaid service added
+	- <extreport:payment> added to Report Extension
+	- <extreport:paymentFunds> added to Report Extension
+
+
+Registry 3.4.8.3.2 (deployed on 02.06.2009)
+--------------------------------------------
+Changes: -
+
+
+Registry 3.4.8.2 (deployed on 02.03.2009)
+-----------------------------------------
+Changes:
+	- max <name> field length check in contact, new reason code 8052
+
+
+Registry 3.4.7.2 (deployed on 23.02.2009)
+-----------------------------------------
+Changes: -
+
+
+Registry 3.4.7.1 (deployed on 19.02.2009)
+----------------------------------------- 
+Changes: -
+
+
+Registry 3.4.7 (deployed on 27.01.2009)
+-----------------------------------------
+Changes: -
+
+
+Registry 3.4.6 (deployed on 05.01.2009)
+-----------------------------------------
+Changes: -
+
+
+Registry 3.4.5 (deployed on 01.12.2008)
+-----------------------------------------
+Changes:
+	- contact registrar validation during domain registration (error code 9113)
+	- max field length check in contact addressee (new error codes 8048-8051)
+			* error 8048 if "pc" field is longer than 16 characters
+			* error 8049 if "sp" field is longer than 128
+			* error 8050 if "city" field is longer than 128
+			* error 8051 if "street" field is longer than 255
+	- <futere:exdate> tag added in response on correct future create command
+	- <poll> message about judicial domain removal 
+
+
+Registry 3.3 (deployed on 21.04.2008)
+-----------------------------------------
+Changes:
+	- creation of contacts is not allowed if contact prefix is not on logged in client permissible contact prefixes list 
+
+
+Registry 3.2b (deployed on 31.03.2008)
+-----------------------------------------
+Changes: -
+
+
+Registry 3.2a (deployed on 17.03.2008)
+-----------------------------------------
+Changes:
+	- DNSSec available for ENUM domains
+
+
+Registry 3.2 (deployed on 18.02.2008)
+-----------------------------------------
+Changes:
+	- Enum domains supported
+
+
+Registry 3.1a (deployed on 14.01.2008)
+-----------------------------------------
+Changes: -
+
+
+Registry 3.1 (deployed on 07.01.2008)
+-----------------------------------------
+Changes:
+	- added new <poll> messages (refer to the NASK-EPP documentation)
+
+
+Registry 3.0 (deployed on 29.10.2007)
+-----------------------------------------
+Changes: -
+
+
+Registry 2.12 (deployed on 03.09.2007)
+-----------------------------------------
+Changes:
+	- added DNT service
+
+
+Registry 2.11 (deployed on 09.07.2007)
+-----------------------------------------
+Changes:
+	- idn filter upgraded
+
+
+Registry 2.10 (deployed on 27.03.2007)
+-----------------------------------------
+Changes:
+	- added report extension
+
+
+Registry 2.9 (deployed on 20.02.2007)
+-----------------------------------------
+Changes:
+	- resending transfer confirmation request to object registrant
+	- future creation also for domains in state EXPIRED is allowed
+
+
+Registry 2.8 (deployed on 09.10.2006)
+-----------------------------------------
+Changes:
+	- setting status clientTransferProhibited is not allowed
+
+
+Registry 2.7 (deployed on 04.04.2006)
+-----------------------------------------
+Changes:
+	- authorization information of the associated objects may be	used for future commands
+
+
+Registry 2.5 (deployed on 19.01.2006)
+-----------------------------------------
+Changes:
+	- future creation only for domains in state REGISTERED is allowed
+	- authorization information of the transferable object are automatically changed to randomly generated value after	successful transfer
+	- each object's authorization information have to be unique in the set of all objects of certain sponsoring client
+	- authorization information of the associated objects may be used for domain and contact commands
+	- any client is allowed to register domain name, when its reservation is expired (domain is in state BOOK_BLOCKED)
+
+
+Registry 2.1 (deployed on 20.06.2005)
+-----------------------------------------
+Changes:
+	- changed domain transfer policy:
+			* the need of registrant's confirmation introduced into transfer procedure 
+	for more informations please refer to "NASK EPP" document
+
+
+Registry 2.0b (deployed on 05.04.2005)
+-----------------------------------------
+Changes:
+	- idn registration policy changed:
+			* idn domain name registration is prohibited if it contains only ascii-like
+		characters and the ascii equivalent has been already registered.
+	- changed domain transfer policy:
+			* domain transfer is possible after, parameter defines, days from registration or last successful transfer,
+	for more informations please refer to "Registry Parameters" document
+
+
+Registry 1.6b (deployed on 17.11.2004)
+-----------------------------------------
+Changes:
+	- changed domain transfer policy:
+			* domain transfer is possible after, parameter defines, days from registration or last successful transfer,
+	for more informations please refer to "Registry Parameters" document
+
+
+Registry 1.6a (deployed on 18.10.2004)
+-----------------------------------------
+Changes:
+-	added a new parameter for whois queries.
+
+
+Registry 1.5 
+-----------------------------------------
+Changes:
+	- added support for future commands,
+	- added new <poll> messages (refer to the NASK-EPP documentation),
+	- made changes in <hello> and <login> commands 
+		implied by future commands support, new objURI,
+	- added new chapter to NASK-EPP documentation addressing 
+		domain object life cycle and future mechanism. 
+	- modified WhoIs responses: information about the domain future
+		existence added.
+
+
+Registry 1.4c 
+-----------------------------------------
+Changes:
+	- changed domain registration policy:
+		domain in BOOK_BLOCKED state registration with <domain:create>
+		command issued by the domain sponsoring client is now allowed
+	- changed domain renewal system policy: domain renewal 
+		with <domain:renew> and <domain:transfer> commands
+		is possible now only if the renewal is not too early (number of days
+		before domain maintenance expiration when renewal is possible is 
+		defined by the system parameter, currently equal to 30).
+	- changed domain registration and renewal system policy:
+		domain registration and renewal are now allowed for periods 
+		of 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 years,
+	- changed <reason> codes: domain commands that fail 
+		due to improper domain state now return 
+		information about the domain state in <reason> element.
+
+
+Registry v1.0-1.4b 
+-----------------------------------------

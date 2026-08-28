@@ -1,0 +1,76 @@
+# SBT / Scala build artifacts
+target/
+**/target/
+project/target/
+project/project/
+*.class
+sbt
+sbt-launch.jar
+
+# Play Framework
+RUNNING_PID
+logs/
+**/logs/
+*.log
+*.log.gz
+
+# Certificates, Keys & Keystores (Security - Zero Secrets)
+*.jks
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*.csr
+local-secrets/
+**/local-secrets/
+login_uzytkownika.txt
+**/login_uzytkownika.txt
+
+# Environment and local configs
+.env*
+local.conf
+
+# Python artifacts and internal utility scripts
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+check_db.py
+select_prices.py
+update_prices.py
+
+# PHP and scratch utility scripts
+*.php
+ssh_*.sh
+deploy.sh
+!deploy.sh.example
+*.sql
+!setup_registry_params.sql
+
+# Local Java SDK downloads and scripts
+jdk11/
+jdk11.tar.gz
+download_jdk.sh
+
+# IDE and OS files
+.DS_Store
+**/.DS_Store
+.idea/
+**/.idea/
+*.iml
+*.ipr
+*.iws
+.bloop/
+.metals/
+.settings/
+.project
+.classpath
+*~
+
+# Internal marketing and old raw HTML templates
+template/
+marketing/
+growth_strategy.md
+prices.html
+frontend/

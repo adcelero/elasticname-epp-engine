@@ -1,0 +1,58 @@
+@import pl.elasticname.core.model.PaymentTransaction
+
+@(transaction:PaymentTransaction)(implicit request:Request[Map[String, Seq[String]]])
+
+@views.html.client.layout(if (transaction.status == "completed") "Płatność Zakończona Sukcesem!" else "Oczekiwanie na Potwierdzenie") {
+
+    <div class="page-header-block">
+        <div>
+            <h1 class="page-title">
+                <span>💳</span>
+                <span>Status Transakcji</span>
+            </h1>
+        </div>
+    </div>
+
+    <div class="auth-container" style="max-width: 600px; margin: 20px auto;">
+        <div class="glass-panel" style="text-align: center; padding: 40px 32px;">
+            @if(transaction.status == "completed") {
+                <div style="font-size: 3.5rem; margin-bottom: 16px;">🎉</div>
+                <h2 style="font-family: var(--font-heading); font-size: 1.8rem; color: #fff; margin-bottom: 8px;">Płatność Zakończona Sukcesem!</h2>
+                <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 24px;">
+                    Twoja wpłata została poprawnie zaksięgowana, a dyspozycja rejestracji/odnowienia domeny przesłana do rejestru NASK.
+                </p>
+
+                <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: var(--radius-md); padding: 18px; margin-bottom: 28px; text-align: left;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span style="color: var(--text-muted);">Identyfikator transakcji:</span>
+                        <strong style="font-family: monospace; color: var(--primary-cyan);">@transaction.id</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: var(--text-muted);">Status realizacji:</span>
+                        <span class="badge-pill badge-active"><span class="badge-pill-dot"></span> Zrealizowano</span>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+                    <a href="/domains/active" class="btn-dash btn-dash-primary btn-dash-lg">
+                        <span>Przejdź do Twoich domen →</span>
+                    </a>
+                    <a href="/account/dashboard" class="btn-dash btn-dash-outline btn-dash-lg">
+                        <span>Pulpit główny</span>
+                    </a>
+                </div>
+            } else {
+                <div style="font-size: 3.5rem; margin-bottom: 16px;">⏳</div>
+                <h2 style="font-family: var(--font-heading); font-size: 1.8rem; color: #fff; margin-bottom: 8px;">Oczekiwanie na Potwierdzenie</h2>
+                <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 24px;">
+                    Twoja płatność jest w trakcie weryfikacji przez operatora płatności. Po zaksięgowaniu domena zostanie natychmiast aktywowana.
+                </p>
+
+                <a href="/account/dashboard" class="btn-dash btn-dash-primary btn-dash-lg">
+                    <span>Wróć do pulpitu głównego</span>
+                </a>
+            }
+        </div>
+    </div>
+
+}

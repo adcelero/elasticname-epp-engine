@@ -1,0 +1,228 @@
+@import pl.elasticname.protocol.Domain
+@import java.sql.Timestamp
+
+@(domainsActive:Int, domainsExpiring:List[Domain], domainsToReactivate:List[Domain])(implicit request:Request[Map[String, Seq[String]]])
+
+@views.html.client.layout("Podgląd Konta") {
+
+    <div class="page-header-block">
+        <div>
+            <h1 class="page-title">
+                <span>📊</span>
+                <span>Podgląd Konta</span>
+            </h1>
+            <p class="page-subtitle">Witaj w panelu zarządzania domenami i usługami Adcelero</p>
+        </div>
+        <div>
+            <a href="/" class="btn-dash btn-dash-primary btn-dash-lg">
+                <span>⚡ Zarejestruj nową domenę</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Top Metrics Grid -->
+    <div class="metrics-grid">
+        <div class="metric-card cyan">
+            <div class="metric-header">
+                <span class="metric-title">Aktywne Domeny</span>
+                <div class="metric-icon-wrap cyan">🌐</div>
+            </div>
+            <div class="metric-value">@domainsActive</div>
+            <div class="metric-footer">
+                <a href="/domains/active" class="auth-link" style="font-size: 0.8rem;">Zobacz listę domen →</a>
+            </div>
+        </div>
+
+        <div class="metric-card @if(domainsExpiring.nonEmpty){amber}else{cyan}">
+            <div class="metric-header">
+                <span class="metric-title">Wygasające</span>
+                <div class="metric-icon-wrap @if(domainsExpiring.nonEmpty){amber}else{cyan}">⏳</div>
+            </div>
+            <div class="metric-value" style="@if(domainsExpiring.nonEmpty){color: var(--warning-amber);}">@domainsExpiring.size</div>
+            <div class="metric-footer">
+                @if(domainsExpiring.nonEmpty) {
+                    <span style="color: var(--warning-amber);">Wymagają odnowienia</span>
+                } else {
+                    <span>Brak wygasających</span>
+                }
+            </div>
+        </div>
+
+        <div class="metric-card @if(domainsToReactivate.nonEmpty){purple}else{cyan}">
+            <div class="metric-header">
+                <span class="metric-title">Do Odzyskania</span>
+                <div class="metric-icon-wrap @if(domainsToReactivate.nonEmpty){purple}else{cyan}">🔄</div>
+            </div>
+            <div class="metric-value" style="@if(domainsToReactivate.nonEmpty){color: #c084fc;}">@domainsToReactivate.size</div>
+            <div class="metric-footer">
+                @if(domainsToReactivate.nonEmpty) {
+                    <a href="/domains/reactivate" class="auth-link" style="font-size: 0.8rem; color: #c084fc;">Odzyskaj w kwarantannie →</a>
+                } else {
+                    <span>Portfel zabezpieczony</span>
+                }
+            </div>
+        </div>
+
+        <div class="metric-card green">
+            <div class="metric-header">
+                <span class="metric-title">BEZPŁATNY TRANSFER (0 zł)</span>
+                <div class="metric-icon-wrap green">🚀</div>
+            </div>
+            <div class="metric-value" style="font-size: 1.5rem;">0,00 zł</div>
+            <div class="metric-footer">
+                <a href="/#kalkulator-transferu" target="_blank" class="auth-link" style="font-size: 0.8rem;">Przenieś domeny do nas →</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main 2-Column Layout -->
+    <div class="dashboard-layout-grid">
+        <div class="dashboard-main-col">
+
+            @if(domainsExpiring.nonEmpty) {
+                <div class="glass-panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span style="color: var(--warning-amber);">⚠️</span>
+                            <span>Domeny Wygasające w Najbliższym Czasie</span>
+                        </div>
+                        @if(domainsExpiring.size > 5) {
+                            <a href="/domains/expiring" class="btn-dash btn-dash-outline btn-dash-sm">Pokaż wszystkie (@domainsExpiring.size)</a>
+                        }
+                    </div>
+                    <div class="table-responsive">
+                        <table class="client-table">
+                            <thead>
+                                <tr>
+                                    <th>Domena</th>
+                                    <th>Termin Wygaśnięcia</th>
+                                    <th>Status</th>
+                                    <th style="text-align: right;">Akcja</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for(domain <- domainsExpiring.take(5)) {
+                                    <tr>
+                                        <td>
+                                            <div class="domain-cell-name">
+                                                <span>@domain.name</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div style="font-weight: 600; color: var(--text-main);">
+                                                @Timestamp.valueOf(domain.dateExpire.get.toLocalDateTime).format("dd.MM.yyyy HH:mm")
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge-pill badge-warning">
+                                                <span class="badge-pill-dot"></span> Wygasa
+                                            </span>
+                                        </td>
+                                        <td style="text-align: right;">
+                                            <form method="post" action="/basket/renew-domain" style="display: inline;">
+                                                <input type="hidden" name="domain_name" value="@domain.name">
+                                                <button type="submit" class="btn-dash btn-dash-primary btn-dash-sm">Przedłuż teraz</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+
+            @if(domainsToReactivate.nonEmpty) {
+                <div class="glass-panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span style="color: var(--danger-red);">🔄</span>
+                            <span>Domeny do Odzyskania (Kwarantanna NASK)</span>
+                        </div>
+                        @if(domainsToReactivate.size > 5) {
+                            <a href="/domains/reactivate" class="btn-dash btn-dash-outline btn-dash-sm">Pokaż wszystkie (@domainsToReactivate.size)</a>
+                        }
+                    </div>
+                    <div class="table-responsive">
+                        <table class="client-table">
+                            <thead>
+                                <tr>
+                                    <th>Domena</th>
+                                    <th>Wygasła dnia</th>
+                                    <th>Status</th>
+                                    <th style="text-align: right;">Akcja</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for(domain <- domainsToReactivate.take(5)) {
+                                    <tr>
+                                        <td>
+                                            <div class="domain-cell-name">
+                                                <span>@domain.name</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div style="font-weight: 600; color: var(--danger-red);">
+                                                @Timestamp.valueOf(domain.dateExpire.get.toLocalDateTime).format("dd.MM.yyyy HH:mm")
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge-pill badge-danger">
+                                                <span class="badge-pill-dot"></span> Wygasła
+                                            </span>
+                                        </td>
+                                        <td style="text-align: right;">
+                                            <form method="post" action="/basket/reactivate-domain" style="display: inline;">
+                                                <input type="hidden" name="domain_name" value="@domain.name">
+                                                <button type="submit" class="btn-dash btn-dash-danger btn-dash-sm">Odzyskaj</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+
+            @if(domainsActive == 0 && domainsExpiring.isEmpty && domainsToReactivate.isEmpty) {
+                <div class="glass-panel">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🌐</div>
+                        <h2 class="empty-state-title">Nie posiadasz jeszcze zarejestrowanych domen</h2>
+                        <p class="empty-state-desc">
+                            Zarejestruj swoją pierwszą domenę .PL w najniższej cenie na rynku lub przenieś istniejące domeny za 0 zł.
+                        </p>
+                        <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+                            <a href="/" class="btn-dash btn-dash-primary btn-dash-lg">
+                                <span>🔍 Wyszukaj i zarejestruj domenę</span>
+                            </a>
+                            <a href="/#kalkulator-transferu" class="btn-dash btn-dash-outline btn-dash-lg">
+                                <span>📦 Bezpłatny transfer domen</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Quick Actions Banner -->
+            <div class="glass-panel" style="background: linear-gradient(135deg, rgba(0, 242, 254, 0.08) 0%, rgba(112, 0, 255, 0.08) 100%);">
+                <div class="panel-body" style="display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+                    <div>
+                        <h3 style="font-size: 1.2rem; font-family: var(--font-heading); color: #fff; margin-bottom: 4px;">Szukasz oszczędności w odnowieniach?</h3>
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">Przenieś swoje domeny z innych rejestratorów do Adcelero całkowicie za darmo.</p>
+                    </div>
+                    <a href="/#kalkulator-transferu" target="_blank" class="btn-dash btn-dash-primary">
+                        <span>Oblicz oszczędności →</span>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="dashboard-side-col">
+            @views.html.client._sidebar.domains(domainsActive, domainsExpiring)
+        </div>
+    </div>
+
+}

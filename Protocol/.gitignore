@@ -1,0 +1,8 @@
+.idea/
+target/
+project/target/
+project/project/
+logs/
+*.log.gz
+.DS_Store
+**/.DS_Store

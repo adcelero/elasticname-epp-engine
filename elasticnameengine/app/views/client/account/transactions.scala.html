@@ -1,0 +1,161 @@
+@import java.sql.Timestamp
+@import pl.elasticname.core.model.Transaction
+@import pl.elasticname.protocol.User
+
+@(transactions:List[Transaction], pageNr:Int, user:User)(implicit request:Request[Map[String, Seq[String]]])
+
+@totalPages = @{
+    Math.ceil(transactions.size / 9.0).toInt max 1
+}
+
+@views.html.client.layout("Historia Transakcji") {
+
+    <div class="page-header-block">
+        <div>
+            <h1 class="page-title">
+                <span>📋</span>
+                <span>Historia Transakcji</span>
+            </h1>
+            <p class="page-subtitle">Kompletny dziennik operacji rejestracji, odnowień i rozliczeń w Adcelero</p>
+        </div>
+    </div>
+
+    <div class="dashboard-layout-grid">
+        <div class="dashboard-main-col">
+
+            @if(transactions.nonEmpty) {
+                <div class="glass-panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span>Dziennik Operacji</span>
+                        </div>
+                        <span class="badge-pill badge-neutral">Łącznie: @transactions.size</span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="client-table">
+                            <thead>
+                                <tr>
+                                    <th>Data i Czas</th>
+                                    <th>Typ Operacji</th>
+                                    <th>Dotyczy Domeny</th>
+                                    <th style="text-align: right;">Kwota Brutto</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for(transaction <- transactions.slice((pageNr - 1) * 9, (pageNr - 1) * 9 + 9)) {
+                                    <tr>
+                                        <td>
+                                            <div style="font-family: monospace; font-size: 0.85rem; color: var(--text-muted);">
+                                                @transaction.time.formatted("%td.%1$tm.%1$tY %1$tT")
+                                            </div>
+                                        </td>
+                                        <td>
+                                            @transaction.actionType match {
+                                                case "domainRegister" | "domainRegisterNoCheck" => {
+                                                    <span class="badge-pill badge-active">
+                                                        <span class="badge-pill-dot"></span> Rejestracja domeny
+                                                    </span>
+                                                }
+                                                case "domainRenew" => {
+                                                    <span class="badge-pill badge-warning">
+                                                        <span class="badge-pill-dot"></span> Odnowienie domeny
+                                                    </span>
+                                                }
+                                                case "domainReactivate" => {
+                                                    <span class="badge-pill badge-danger">
+                                                        <span class="badge-pill-dot"></span> Odzyskanie domeny
+                                                    </span>
+                                                }
+                                                case "domainDelegate" => {
+                                                    <span class="badge-pill badge-neutral" style="color: var(--primary-cyan); border-color: rgba(0, 242, 254, 0.3);">
+                                                        <span>⚙️</span> Delegacja DNS
+                                                    </span>
+                                                }
+                                                case "domainForward" => {
+                                                    <span class="badge-pill badge-neutral" style="color: #c084fc; border-color: rgba(112, 0, 255, 0.3);">
+                                                        <span>🔀</span> Przekierowanie IP
+                                                    </span>
+                                                }
+                                                case "domainTransfer" => {
+                                                    <span class="badge-pill badge-active" style="background: rgba(0, 242, 254, 0.12); color: var(--primary-cyan); border-color: rgba(0, 242, 254, 0.3);">
+                                                        <span>⚡</span> Transfer domeny
+                                                    </span>
+                                                }
+                                                case "refund" => {
+                                                    <span class="badge-pill badge-active" style="background: rgba(16, 185, 129, 0.15); color: var(--success-green); border-color: rgba(16, 185, 129, 0.4);">
+                                                        <span>↩️</span> Zwrot środków
+                                                    </span>
+                                                }
+                                                case other => {
+                                                    <span class="badge-pill badge-neutral">
+                                                        <span>📄</span> @other
+                                                    </span>
+                                                }
+                                            }
+                                        </td>
+                                        <td>
+                                            @if(transaction.actionType.contains("domain") && transaction.domain.nonEmpty) {
+                                                <strong style="font-family: var(--font-heading); color: var(--primary-cyan);">
+                                                    @transaction.domain
+                                                </strong>
+                                            } else {
+                                                <span style="color: var(--text-dim);">-</span>
+                                            }
+                                        </td>
+                                        <td style="text-align: right;">
+                                            @if(transaction.actionType == "refund" || transaction.priceGross < 0) {
+                                                <strong style="color: var(--success-green); font-size: 1.05rem;">
+                                                    +@{(transaction.priceGross.abs).formatted("%1.2f")} zł
+                                                </strong>
+                                            } else {
+                                                <strong style="color: var(--text-main); font-size: 1.05rem;">
+                                                    -@transaction.priceGross.formatted("%1.2f") zł
+                                                </strong>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    @if(totalPages > 1) {
+                        <div class="pagination-wrap">
+                            <div class="pagination-info">
+                                Wyświetlono @{((pageNr - 1) * 9 + 1) min transactions.size}–@{((pageNr - 1) * 9 + 9) min transactions.size} z @transactions.size transakcji
+                            </div>
+                            <ul class="pagination-list">
+                                @if(pageNr > 1) {
+                                    <li><a href="/account/transactions?page=@{pageNr - 1}" class="pagination-btn">‹ Poprzednia</a></li>
+                                }
+                                @for(p <- (pageNr - 2) to (pageNr + 2)) {
+                                    @if(p >= 1 && p <= totalPages) {
+                                        <li><a href="/account/transactions?page=@p" class="pagination-btn @if(p == pageNr){active}">@p</a></li>
+                                    }
+                                }
+                                @if(pageNr < totalPages) {
+                                    <li><a href="/account/transactions?page=@{pageNr + 1}" class="pagination-btn">Następna ›</a></li>
+                                }
+                            </ul>
+                        </div>
+                    }
+                </div>
+            } else {
+                <div class="glass-panel">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <h2 class="empty-state-title">Brak zarejestrowanych transakcji</h2>
+                        <p class="empty-state-desc">Nie wykonano jeszcze żadnych operacji na Twoim koncie.</p>
+                    </div>
+                </div>
+            }
+
+        </div>
+
+        <div class="dashboard-side-col">
+            @views.html.client._sidebar.saldo(user)
+        </div>
+    </div>
+
+}

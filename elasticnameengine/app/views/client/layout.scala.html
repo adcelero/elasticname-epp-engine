@@ -1,0 +1,187 @@
+@(title: String, domainKeyword:String = "")(mainContent: Html)(implicit request:Request[Map[String, Seq[String]]])
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@title – Panel Klienta Adcelero</title>
+    <meta name="description" content="Panel Zarządzania Domenami Adcelero.pl">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@300;400;500;600;700&family=Outfit:wght@@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="/assets/css/adcelero2.css">
+    <link rel="stylesheet" href="/assets/client/css/client-dashboard.css">
+</head>
+<body>
+    <div class="dash-glow dash-glow-1"></div>
+    <div class="dash-glow dash-glow-2"></div>
+
+    <div class="app-layout">
+        <!-- Mobile Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Sidebar -->
+        <aside class="app-sidebar" id="appSidebar">
+            <div class="sidebar-brand">
+                <a href="/account/dashboard" class="sidebar-logo">
+                    <span class="sidebar-logo-icon">⚡</span>
+                    <span>adcelero<span class="sidebar-logo-accent">.pl</span></span>
+                </a>
+            </div>
+
+            <!-- User Status Card -->
+            <div class="sidebar-user">
+                <div class="user-avatar">
+                    @{request.session.get("userName").map(u => u.take(2).toUpperCase).getOrElse("AC")}
+                </div>
+                <div class="user-meta">
+                    <div class="user-name-text" title="@request.session.get("userName").getOrElse("Użytkownik")">
+                        @request.session.get("userName").getOrElse("Użytkownik")
+                    </div>
+                    @if(request.session.get("accessType").contains("DomainCloudAPI")) {
+                        <span class="user-badge-role">Reseller API</span>
+                    } else {
+                        <span class="user-badge-role">Klient</span>
+                    }
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Główne</div>
+                <a href="/account/dashboard" class="nav-item-link @if(request.uri == "/account/dashboard") {active}">
+                    <span class="nav-item-icon">📊</span>
+                    <span>Podgląd Konta</span>
+                </a>
+
+                <div class="nav-section-title">Zarządzanie Domenami</div>
+                <a href="/domains/active" class="nav-item-link @if(request.uri.startsWith("/domains/active") || request.uri.startsWith("/domains/manage")) {active}">
+                    <span class="nav-item-icon">🌐</span>
+                    <span>Aktywne Domeny</span>
+                </a>
+                <a href="/domains/expiring" class="nav-item-link @if(request.uri.startsWith("/domains/expiring")) {active}">
+                    <span class="nav-item-icon">⏳</span>
+                    <span>Wygasające</span>
+                </a>
+                <a href="/domains/reactivate" class="nav-item-link @if(request.uri.startsWith("/domains/reactivate")) {active}">
+                    <span class="nav-item-icon">🔄</span>
+                    <span>Do Odzyskania</span>
+                </a>
+
+                <div class="nav-section-title">Finanse i Rozliczenia</div>
+                <a href="/account/payments" class="nav-item-link @if(request.uri.startsWith("/account/payments")) {active}">
+                    <span class="nav-item-icon">💳</span>
+                    <span>Wpłaty na Saldo</span>
+                </a>
+                <a href="/account/invoices" class="nav-item-link @if(request.uri.startsWith("/account/invoices")) {active}">
+                    <span class="nav-item-icon">📄</span>
+                    <span>Faktury VAT</span>
+                </a>
+                <a href="/account/transactions" class="nav-item-link @if(request.uri.startsWith("/account/transactions")) {active}">
+                    <span class="nav-item-icon">📋</span>
+                    <span>Historia Transakcji</span>
+                </a>
+
+                <div class="nav-section-title">Skróty</div>
+                <a href="/prices" target="_blank" class="nav-item-link">
+                    <span class="nav-item-icon">🏷️</span>
+                    <span>Cennik Domen ↗</span>
+                </a>
+                <a href="/account/logout" class="nav-item-link" style="color: #f87171;">
+                    <span class="nav-item-icon">🚪</span>
+                    <span>Wyloguj się</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div style="font-size: 0.75rem; color: var(--text-dim); text-align: center;">
+                    Adcelero v2.0 • Rejestr NASK
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Wrapper -->
+        <div class="app-main">
+            <!-- Topbar Header -->
+            <header class="app-topbar">
+                <div class="topbar-left">
+                    <button type="button" class="sidebar-toggle-btn" id="sidebarToggle" aria-label="Menu boczne">
+                        ☰
+                    </button>
+
+                    <button type="button" class="topbar-search-toggle-btn" id="searchToggleBtn" aria-label="Szukaj domeny">
+                        🔍
+                    </button>
+                    
+                    <form class="topbar-search-form" id="topbarSearchForm" action="/domains/search" method="get">
+                        <div class="topbar-search-wrapper">
+                            <span class="topbar-search-icon">🔍</span>
+                            <input type="text" class="topbar-search-input" id="topbarSearchInput" name="domain" value="@domainKeyword" placeholder="Wyszukaj domenę w portfelu lub zarejestruj nową...">
+                            <button type="button" class="topbar-search-close-btn" id="searchCloseBtn" aria-label="Zamknij wyszukiwarkę">✕</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="topbar-right">
+                    <a href="/" class="btn-quick-action" title="Rejestruj nową domenę w cenie 19,90 zł">
+                        <span>⚡</span>
+                        <span>Nowa Domena</span>
+                    </a>
+
+                    <a href="/account/logout" class="btn-logout-top" title="Wyloguj">
+                        <span>Wyloguj</span>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Page Content View -->
+            <main class="page-container">
+                @mainContent
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/assets/js/jquery.js"></script>
+    <script>
+        // Sidebar Toggle for Mobile
+        const sidebar = document.getElementById('appSidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const toggleBtn = document.getElementById('sidebarToggle');
+
+        if (toggleBtn && sidebar && overlay) {
+            toggleBtn.addEventListener('click', () => {
+                sidebar.classList.toggle('open');
+                overlay.classList.toggle('open');
+            });
+
+            overlay.addEventListener('click', () => {
+                sidebar.classList.remove('open');
+                overlay.classList.remove('open');
+            });
+        }
+
+        // Mobile Search Toggle
+        const searchToggleBtn = document.getElementById('searchToggleBtn');
+        const searchCloseBtn = document.getElementById('searchCloseBtn');
+        const topbarSearchForm = document.getElementById('topbarSearchForm');
+        const topbarSearchInput = document.getElementById('topbarSearchInput');
+
+        if (searchToggleBtn && topbarSearchForm) {
+            searchToggleBtn.addEventListener('click', () => {
+                topbarSearchForm.classList.add('mobile-open');
+                if (topbarSearchInput) topbarSearchInput.focus();
+            });
+        }
+
+        if (searchCloseBtn && topbarSearchForm) {
+            searchCloseBtn.addEventListener('click', () => {
+                topbarSearchForm.classList.remove('mobile-open');
+            });
+        }
+    </script>
+</body>
+</html>

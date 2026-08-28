@@ -1,0 +1,92 @@
+
+GET     /                               pl.elasticname.web.pub.Index.index
+GET     /prices                         pl.elasticname.web.pub.Index.prices
+GET     /perelki                        pl.elasticname.web.pub.Index.perelki(category:String ?= "all")
+GET     /droplist                       pl.elasticname.web.pub.Index.redirectTo(url="/perelki")
+GET     /api/perelki                    pl.elasticname.web.pub.Index.apiPerelki(category:String ?= "all")
+GET     /web-domain/search              pl.elasticname.web.pub.Domain.search
+POST    /web-domain/search              pl.elasticname.web.pub.Domain.search
+POST    /web-domain/check               pl.elasticname.web.pub.Domain.checkJson
+GET     /terms-of-use                   pl.elasticname.web.pub.Index.termsOfUse
+
+GET     /account/create-login           pl.elasticname.web.pub.Account.createLogin
+POST    /account/create-login           pl.elasticname.web.pub.Account.createLogin
+GET     /account/login                  pl.elasticname.web.pub.Account.login
+POST    /account/login                  pl.elasticname.web.pub.Account.login
+GET     /account/logout                 pl.elasticname.web.pub.Account.logout
+GET     /account/reset-password         pl.elasticname.web.pub.Account.resetPassword
+POST     /account/reset-password        pl.elasticname.web.pub.Account.resetPassword
+
+GET     /account/create                 pl.elasticname.web.pub.Account.create
+POST    /account/create                 pl.elasticname.web.pub.Account.create
+
+GET     /account/dashboard              pl.elasticname.web.client.Account.dashboard
+GET     /account/payments               pl.elasticname.web.client.Account.payments(page:Int ?= 1)
+GET     /account/invoices               pl.elasticname.web.client.Account.invoices(page:Int ?= 1)
+GET     /account/transactions           pl.elasticname.web.client.Account.transactions(page:Int ?= 1)
+
+# Friendly URL Aliases & Redirects (303 See Other)
+GET     /parking                        pl.elasticname.web.pub.Index.parking
+GET     /cart                           pl.elasticname.web.pub.Index.redirectTo(url="/basket/register-domain")
+GET     /basket                         pl.elasticname.web.client.Basket.registerDomain
+GET     /domains/transfer               pl.elasticname.web.pub.Index.redirectTo(url="/#transfer-masowy")
+GET     /account/billing                pl.elasticname.web.pub.Index.redirectTo(url="/account/payments")
+GET     /account/settings               pl.elasticname.web.pub.Index.redirectTo(url="/account/dashboard")
+GET     /account/profile                pl.elasticname.web.pub.Index.redirectTo(url="/account/dashboard")
+
+POST    /basket/register-domain         pl.elasticname.web.client.Basket.registerDomain
+GET     /basket/register-domain         pl.elasticname.web.client.Basket.registerDomain
+POST    /basket/renew-domain            pl.elasticname.web.client.Basket.renewDomain
+GET     /basket/renew-domain            pl.elasticname.web.client.Basket.renewDomain
+POST    /basket/reactivate-domain       pl.elasticname.web.client.Basket.reactivateDomain
+GET     /basket/reactivate-domain       pl.elasticname.web.client.Basket.reactivateDomain
+POST    /basket/transfer-domain         pl.elasticname.web.client.Basket.transferDomain
+GET     /basket/transfer-domain         pl.elasticname.web.client.Basket.transferDomain
+
+POST    /payment/status                 pl.elasticname.web.client.Payment.status
+
+GET     /domains/active                 pl.elasticname.web.client.Domains.listActive(page:Int ?= 1)
+GET     /domains/expiring               pl.elasticname.web.client.Domains.listExpiring(page:Int ?= 1)
+GET     /domains/search                 pl.elasticname.web.client.Domains.listSearch(page:Int ?= 1, domain:String ?= "")
+
+GET     /domains/authinfo               pl.elasticname.web.client.Domains.authInfo(domain:String)
+GET     /domains/reactivate             pl.elasticname.web.client.Domains.listReactivate(page:Int ?= 1)
+GET     /domains/register               pl.elasticname.web.client.Domains.register(domainName:String, contactID ?= "")
+GET     /domains/renew                  pl.elasticname.web.client.Domains.renew(domainName:String)
+POST    /domains/transfer               pl.elasticname.web.client.Domains.transfer(domainName:String ?= "", authInfo:String ?= "")
+POST    /domains/bulk-transfer          pl.elasticname.web.client.Domains.bulkTransfer
+GET     /domains/manage                 pl.elasticname.web.client.Domains.manage(domainName:String)
+GET     /domains/delegate               pl.elasticname.web.client.Domains.delegate(domainName:String)
+POST    /domains/delegate               pl.elasticname.web.client.Domains.delegate(domainName:String)
+GET     /domains/forward                pl.elasticname.web.client.Domains.forward(domainName:String)
+POST    /domains/forward                pl.elasticname.web.client.Domains.forward(domainName:String)
+
+
+POST    /api/domain/info                pl.elasticname.api.Domain.info
+POST    /api/domain/check               pl.elasticname.api.Domain.check
+POST    /api/domain/register            pl.elasticname.api.Domain.register
+POST    /api/domain/register-no-check   pl.elasticname.api.Domain.registerNoCheck
+POST    /api/domain/renew               pl.elasticname.api.Domain.renew
+POST    /api/domain/reactivate          pl.elasticname.api.Domain.reactivate
+
+POST    /api/domain/auto-renew-disable  pl.elasticname.api.Domain.autoRenewDisable
+POST    /api/domain/change-registrant   pl.elasticname.api.Domain.changeRegistrant
+POST    /api/domain/delegate            pl.elasticname.api.Domain.delegate
+
+POST    /api/contact/create             pl.elasticname.api.Contact.create
+POST    /api/contact/info               pl.elasticname.api.Contact.info
+POST    /api/contact/delete             pl.elasticname.api.Contact.delete
+
+POST    /api/host/create                pl.elasticname.api.Host.create
+POST    /api/host/info                  pl.elasticname.api.Host.info
+POST    /api/host/update                pl.elasticname.api.Host.update
+
+POST    /api/registrar/balance          pl.elasticname.api.Registrar.balance
+POST    /api/registrar/list-domains     pl.elasticname.api.Registrar.listDomains
+
+# Favicon route
+GET     /favicon.ico                controllers.Assets.at(path="/public/client/img/favicon", file="favicon.ico")
+
+# Map static resources from the /public folder to the /assets URL path
+GET     /public/*file               pl.elasticname.web.pub.Public.resource(file:String)
+GET     /assets/*file               controllers.Assets.versioned(path="/public", file: Asset)

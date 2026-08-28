@@ -1,0 +1,37 @@
+@()(implicit request:Request[Map[String, Seq[String]]])
+
+@views.html.client.layout("Płatność Nieudana") {
+
+    <div class="page-header-block">
+        <div>
+            <h1 class="page-title">
+                <span>❌</span>
+                <span>Status Płatności</span>
+            </h1>
+        </div>
+    </div>
+
+    <div class="auth-container" style="max-width: 600px; margin: 20px auto;">
+        <div class="glass-panel" style="text-align: center; padding: 40px 32px;">
+            <div style="font-size: 3.5rem; margin-bottom: 16px;">⚠️</div>
+            <h2 style="font-family: var(--font-heading); font-size: 1.8rem; color: #fff; margin-bottom: 8px;">Płatność Nie Powiodła Się</h2>
+            <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 24px;">
+                Transakcja została przerwana lub odrzucona przez operatora płatności. Żadne środki nie zostały pobrane z Twojego konta.
+            </p>
+
+            <div style="background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: var(--radius-md); padding: 18px; margin-bottom: 28px; text-align: left; color: #fca5a5; font-size: 0.9rem;">
+                Możesz spróbować ponownie wybrać metodę płatności lub dokonać bezpośredniego przelewu tradycyjnego na nasze konto bankowe.
+            </div>
+
+            <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+                <a href="/account/dashboard" class="btn-dash btn-dash-primary btn-dash-lg">
+                    <span>Wróć do panelu klienta</span>
+                </a>
+                <a href="/" class="btn-dash btn-dash-outline btn-dash-lg">
+                    <span>Wyszukiwarka domen</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+}

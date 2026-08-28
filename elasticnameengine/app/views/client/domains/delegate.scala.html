@@ -1,0 +1,86 @@
+@import pl.elasticname.protocol.Domain
+@import play.api.libs.json.JsValue
+
+@(domain:Domain, delegated:Option[JsValue])(implicit request:Request[Map[String, Seq[String]]])
+
+@views.html.client.layout(s"Delegacja DNS: ${domain.name}") {
+
+    <div class="page-header-block">
+        <div>
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                <a href="/domains/manage?domainName=@domain.name" class="auth-link" style="font-size: 0.85rem;">← Wróć do opcji domeny</a>
+            </div>
+            <h1 class="page-title">
+                <span>🗄️</span>
+                <span>Delegacja Serwerów DNS: <span class="gradient-text">@domain.name</span></span>
+            </h1>
+            <p class="page-subtitle">Wprowadź adresy serwerów nazw otrzymane od Twojego dostawcy hostingu</p>
+        </div>
+    </div>
+
+    <div class="dashboard-layout-grid" style="grid-template-columns: 1fr 340px;">
+        <div class="dashboard-main-col">
+
+            <div class="glass-panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span>Konfiguracja Serwerów Nazw w NASK</span>
+                    </div>
+                </div>
+
+                <div class="panel-body">
+                    <form action="/domains/delegate?domainName=@domain.name" method="post">
+                        
+                        <div class="form-group-dash">
+                            <label class="form-label-dash">Serwer Główny (Primary DNS / NS1) <span style="color: var(--primary-cyan);">*</span></label>
+                            <input type="text" class="form-control-dash" name="dns1" value="@domain.ns1" placeholder="np. ns1.twojhosting.pl" required>
+                            <div class="form-hint-dash">Podstawowy serwer DNS autorytatywny dla strefy domeny.</div>
+                        </div>
+
+                        <div class="form-group-dash">
+                            <label class="form-label-dash">Serwer Zapasowy (Secondary DNS / NS2) <span style="color: var(--primary-cyan);">*</span></label>
+                            <input type="text" class="form-control-dash" name="dns2" value="@domain.ns2" placeholder="np. ns2.twojhosting.pl" required>
+                            <div class="form-hint-dash">Wymagany drugi niezależny serwer nazw dla redundancji.</div>
+                        </div>
+
+                        <div style="display: flex; align-items: center; gap: 12px; margin-top: 28px;">
+                            <button type="submit" class="btn-dash btn-dash-primary btn-dash-lg">
+                                <span>💾 Zapisz i Zmień DNS</span>
+                            </button>
+                            <a href="/domains/manage?domainName=@domain.name" class="btn-dash btn-dash-outline btn-dash-lg">
+                                Anuluj
+                            </a>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="dashboard-side-col">
+            <div class="glass-panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span>💡</span>
+                        <span>Pomoc</span>
+                    </div>
+                </div>
+                <div class="panel-body" style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;">
+                    <p style="margin-bottom: 12px;">
+                        Serwery DNS odpowiadają za kierowanie zapytań o Twoją stronę WWW oraz skrzynki pocztowe (np. biuro@@twojadomena.pl).
+                    </p>
+                    <p style="margin-bottom: 12px;">
+                        Przykłady popularnych serwerów nazw:
+                        <ul style="padding-left: 18px; margin-top: 4px; color: var(--text-dim);">
+                            <li>Cloudflare: <code>*.ns.cloudflare.com</code></li>
+                            <li>OVH: <code>dns*.ovh.net</code></li>
+                            <li>Cyberfolks: <code>ns*.cyberfolks.pl</code></li>
+                        </ul>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+}

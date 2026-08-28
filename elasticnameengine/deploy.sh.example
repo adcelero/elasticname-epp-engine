@@ -1,0 +1,45 @@
+#!/bin/bash
+# ==============================================================================
+# ELASTICNAME EPP ENGINE - DEPLOYMENT SCRIPT TEMPLATE
+# ==============================================================================
+set -e
+
+# Configuration variables (override via environment or modify locally)
+SSH_KEY="${SSH_KEY:-~/.ssh/id_rsa}"
+REMOTE_USER="${REMOTE_USER:-deploy}"
+REMOTE_HOST="${REMOTE_HOST:-example.com}"
+REMOTE_PATH="${REMOTE_PATH:-/opt/elasticnameengine}"
+
+ENGINE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BASE_DIR="$(cd "${ENGINE_DIR}/.." && pwd)"
+
+echo "[Deploy Engine] ⚡ Starting ElasticName build and deployment process..."
+
+# Step 1: Multi-module compilation
+if [ -x "${BASE_DIR}/build_all.sh" ]; then
+    "${BASE_DIR}/build_all.sh"
+else
+    echo "[Deploy Error] Build script build_all.sh not found or not executable!"
+    exit 1
+fi
+
+# Step 2: Verify stage directory
+if [ ! -d "${ENGINE_DIR}/target/universal/stage" ]; then
+    echo "[Deploy Error] Stage directory ${ENGINE_DIR}/target/universal/stage does not exist!"
+    exit 1
+fi
+
+# Step 3: Deploy package via rsync over SSH
+echo "[Deploy Engine] 🚀 Compilation succeeded. Syncing package to ${REMOTE_USER}@${REMOTE_HOST}:${REMOTE_PATH}..."
+
+rsync -az -e "ssh -i ${SSH_KEY} -o StrictHostKeyChecking=no" \
+    --rsync-path "sudo rsync" \
+    "${ENGINE_DIR}/target/universal/stage/" \
+    "${REMOTE_USER}@${REMOTE_HOST}:${REMOTE_PATH}/"
+
+if [ $? -eq 0 ]; then
+    echo "[Deploy Success] 🎉 Deployment completed successfully!"
+else
+    echo "[Deploy Error] Failed to sync files via rsync!"
+    exit 1
+fi

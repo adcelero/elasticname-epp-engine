@@ -1,0 +1,46 @@
+@import pl.elasticname.core.model.Price
+
+@(domainName:String, price:Option[Price])
+
+<div class="glass-panel">
+    <div class="panel-header">
+        <div class="panel-title">
+            <span>🏦</span>
+            <span>Przelew Tradycyjny</span>
+        </div>
+    </div>
+    <div class="panel-body" style="font-size: 0.85rem;">
+        
+        <div style="margin-bottom: 14px;">
+            <div style="color: var(--text-dim); text-transform: uppercase; font-size: 0.75rem; font-weight: 700; margin-bottom: 4px;">Numer rachunku (ING Bank Śląski)</div>
+            <div style="font-family: monospace; font-size: 0.95rem; font-weight: 700; color: var(--primary-cyan); word-break: break-all; background: rgba(0,242,254,0.05); padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid rgba(0,242,254,0.2);">
+                48 1050 1458 1000 0090 6218 0501
+            </div>
+        </div>
+
+        <div style="margin-bottom: 12px;">
+            <div style="color: var(--text-dim); text-transform: uppercase; font-size: 0.75rem; font-weight: 700; margin-bottom: 2px;">Odbiorca</div>
+            <div style="color: var(--text-main); font-weight: 600;">adcelero, Chlebna 79a, 38-460 Jedlicze</div>
+        </div>
+
+        @if(price.isDefined) {
+            <div style="margin-bottom: 12px;">
+                <div style="color: var(--text-dim); text-transform: uppercase; font-size: 0.75rem; font-weight: 700; margin-bottom: 2px;">Kwota brutto</div>
+                <div style="font-size: 1.1rem; font-weight: 800; color: var(--primary-cyan);">
+                    @price.get.gross.formatted("%1.2f") zł
+                </div>
+            </div>
+        }
+
+        <div style="margin-bottom: 16px;">
+            <div style="color: var(--text-dim); text-transform: uppercase; font-size: 0.75rem; font-weight: 700; margin-bottom: 2px;">Tytuł przelewu</div>
+            <div style="font-family: monospace; color: #fff; background: rgba(255,255,255,0.05); padding: 6px 10px; border-radius: var(--radius-sm); font-weight: 600;">
+                @domainName
+            </div>
+        </div>
+
+        <div style="font-size: 0.75rem; color: var(--text-dim); line-height: 1.4;">
+            * Po zaksięgowaniu wpłaty usługa zostanie natychmiast aktywowana.
+        </div>
+    </div>
+</div>

@@ -1,0 +1,96 @@
+@(title: String, showSearchBar: Boolean, domainName:String = "")(mainContent: Html)(implicit session: Session, messages: Messages)
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>@title – Adcelero.pl</title>
+    <meta name="description" content="Rejestracja i transfer domen .PL bez ukrytych opłat w Adcelero.pl">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@300;400;500;600;700&family=Outfit:wght@@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/adcelero2.css">
+
+    <script src="/assets/js/jquery.js"></script>
+    <script type="text/javascript" src="/assets/js/forms.js"></script>
+
+    <!-- Global site tag (gtag.js) - Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-ADCELERO1"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-ADCELERO1');
+    </script>
+</head>
+<body class="adcelero-v2-body">
+    <!-- Ambient Glow Backgrounds -->
+    <div class="glow-bg glow-1"></div>
+    <div class="glow-bg glow-2"></div>
+
+    <!-- Header Navigation -->
+    <header class="header-v2">
+        <div class="container nav-container">
+            <a href="/" class="logo-v2">
+                <span class="logo-icon">⚡</span>
+                <span class="logo-text">adcelero<span class="logo-accent">.pl</span></span>
+            </a>
+            
+            @if(showSearchBar) {
+                <div style="flex: 1; max-width: 460px; margin: 0 24px;">
+                    <form id="contact-form" name="contact-form" method="post" action="/web-domain/search">
+                        <div class="input-wrapper-v2" style="padding: 0 16px;">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" style="padding: 10px 0; font-size: 0.95rem;" required name="domain_name" value="@domainName" id="domain_name" placeholder="Wyszukaj domenę...">
+                            <button type="submit" id="action-main-search" style="background: none; border: none; color: var(--primary-cyan); font-weight: 700; cursor: pointer; padding-left: 8px;">Szukaj</button>
+                        </div>
+                        <div id="domain_name_error" class="validation-msg hidden" style="margin-top: 6px;">@messages("www.public.form_hint")</div>
+                    </form>
+                </div>
+            } else {
+                <nav class="nav-links">
+                    <a href="/#wyszukiwarka" class="nav-link">Wyszukiwarka</a>
+                    <a href="/perelki" class="nav-link">💎 Perełki NASK</a>
+                    <a href="/#kalkulator-transferu" class="nav-link">Kalkulator Transferu</a>
+                    <a href="/prices" class="nav-link">Cennik Domen</a>
+                    <a href="/#porownanie" class="nav-link">Dlaczego My?</a>
+                    <a href="/#api" class="nav-link">Dla Deweloperów</a>
+                </nav>
+            }
+
+            <div class="nav-actions">
+                @session.get("userName").map { userName =>
+                    <a class="btn-v2 btn-primary-v2" href="/account/dashboard">
+                        <span>Panel Klienta</span>
+                        <span>→</span>
+                    </a>
+                }.getOrElse {
+                    <a class="btn-v2 btn-outline-v2" href="/account/login">Zaloguj się</a>
+                    <a class="btn-v2 btn-primary-v2" href="/account/create">Załóż Konto</a>
+                }
+            </div>
+        </div>
+    </header>
+
+    <main>
+        @mainContent
+    </main>
+
+    <!-- Footer -->
+    <footer style="padding: 48px 0 36px; border-top: 1px solid var(--border-color); text-align: center; color: var(--text-dim); font-size: 0.9rem; margin-top: auto; position: relative; z-index: 1;">
+        <div class="container">
+            <div style="display: flex; justify-content: center; gap: 24px; margin-bottom: 20px; flex-wrap: wrap;">
+                <a href="/prices" class="auth-link" style="color: var(--text-muted);">@messages("www.public.link_prices")</a>
+                <span style="opacity: 0.3;">•</span>
+                <a href="/terms-of-use" class="auth-link" style="color: var(--text-muted);">@messages("www.public.link_termsofuse")</a>
+                <span style="opacity: 0.3;">•</span>
+                <a href="/account/login" class="auth-link" style="color: var(--text-muted);">Panel Klienta</a>
+            </div>
+            <p>&copy; adcelero 2008–@{new java.util.Date().formatted("%tY")} | Chlebna 79a, 38-460 Jedlicze | info@@adcelero.pl</p>
+            <p style="font-size: 0.8rem; margin-top: 6px; opacity: 0.7;">Oficjalny Partner i Bezpośredni Rejestrator NASK</p>
+        </div>
+    </footer>
+</body>
+</html>
